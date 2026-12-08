@@ -86,7 +86,7 @@ export function FloatingNavbar({
       label: "About",
       icon: "information-circle-outline",
       onPress: onAbout,
-      accessibilityLabel: "About PocketChecker",
+      accessibilityLabel: "About MiniCheck",
     },
   ];
 

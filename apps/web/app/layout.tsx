@@ -18,7 +18,7 @@ const fontMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "PocketChecker - Double-check your pockets",
+  title: "MiniCheck - Double-check your pockets",
   description:
     "Double-check your pockets before you step out! Create packing lists for work, the gym, or your custom routines.",
   icons: {

@@ -1,6 +1,6 @@
-# PocketCheck Website (Next.js + shadcn/ui + Convex + Clerk)
+# MiniCheck Website (Next.js + shadcn/ui + Convex + Clerk)
 
-The Next.js web application for PocketCheck, built with shadcn/ui (Base UI Vega preset), Tailwind CSS v4, Convex backend, and Clerk authentication.
+The Next.js web application for MiniCheck, built with shadcn/ui (Base UI Vega preset), Tailwind CSS v4, Convex backend, and Clerk authentication.
 
 ## Tech Stack
 

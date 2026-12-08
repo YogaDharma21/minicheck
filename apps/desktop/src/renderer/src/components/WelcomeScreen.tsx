@@ -53,7 +53,7 @@ export function WelcomeScreen() {
     [isLoaded, signIn, client, setActive, handleRedirectCallback]
   );
 
-  // Listen to IPC redirect broadcast from local loopback server or pocketcheck:// deep link
+  // Listen to IPC redirect broadcast from local loopback server or minicheck:// deep link
   useEffect(() => {
     if (!window.electronAPI?.onAuthCallback) return;
 
@@ -137,7 +137,7 @@ export function WelcomeScreen() {
         <div className="flex h-28 w-28 items-center justify-center rounded-2xl overflow-hidden shadow-2xl border border-zinc-800 bg-zinc-900">
           <img
             src="/icon.png"
-            alt="PocketCheck"
+            alt="MiniCheck"
             className="h-full w-full object-contain"
           />
         </div>
@@ -145,8 +145,8 @@ export function WelcomeScreen() {
         {/* Title & Subtitle Matching Image */}
         <div className="space-y-3">
           <h1 className="text-2xl sm:text-3xl font-black tracking-wider uppercase">
-            <span className="text-white">POCKET</span>
-            <span className="text-zinc-500">CHECKER</span>
+            <span className="text-white">MINI</span>
+            <span className="text-zinc-500">CHECK</span>
           </h1>
           <div className="text-xs sm:text-sm font-semibold text-zinc-400 leading-relaxed max-w-xs mx-auto">
             <p>Double-check your pockets before you step out!</p>

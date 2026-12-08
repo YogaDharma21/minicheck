@@ -6,8 +6,8 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { renderItemIcon } from "@/components/icon-picker-modal"
-import { SMART_PRESETS } from "@pocket-check/presets"
-import type { Id } from "@pocket-check/convex"
+import { SMART_PRESETS } from "@minicheck/presets"
+import type { Id } from "@minicheck/convex"
 
 interface ChecklistItemData {
   _id: Id<"items">

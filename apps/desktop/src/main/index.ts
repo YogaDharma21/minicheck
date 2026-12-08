@@ -8,16 +8,16 @@ import { startAuthServer, stopAuthServer } from './authServer';
 
 // Set Windows AppUserModelId for native toast notifications
 if (process.platform === 'win32') {
-  app.setAppUserModelId('com.pocketcheck.desktop');
+  app.setAppUserModelId('com.minicheck.desktop');
 }
 
 // Register custom protocol client for deep linking
 if (process.defaultApp) {
   if (process.argv.length >= 2) {
-    app.setAsDefaultProtocolClient('pocketcheck', process.execPath, [path.resolve(process.argv[1])]);
+    app.setAsDefaultProtocolClient('minicheck', process.execPath, [path.resolve(process.argv[1])]);
   }
 } else {
-  app.setAsDefaultProtocolClient('pocketcheck');
+  app.setAsDefaultProtocolClient('minicheck');
 }
 
 // Single Instance Lock
@@ -30,7 +30,7 @@ if (!gotTheLock) {
     const mainWindow = getMainWindow();
     if (mainWindow) {
       showAndFocusWindow();
-      const deepLink = commandLine.find((arg) => arg.startsWith('pocketcheck://'));
+      const deepLink = commandLine.find((arg) => arg.startsWith('minicheck://'));
       if (deepLink) {
         mainWindow.webContents.send('auth:sso-callback', deepLink);
       }

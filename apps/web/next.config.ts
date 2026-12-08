@@ -3,10 +3,10 @@ import path from "node:path"
 
 const nextConfig: NextConfig = {
   transpilePackages: [
-    "@pocket-check/presets",
-    "@pocket-check/types",
-    "@pocket-check/weather",
-    "@pocket-check/convex",
+    "@minicheck/presets",
+    "@minicheck/types",
+    "@minicheck/weather",
+    "@minicheck/convex",
   ],
   turbopack: {
     root: path.resolve(__dirname, "../.."),

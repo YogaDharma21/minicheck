@@ -1,4 +1,4 @@
-import type { PresetItem, PresetRoutine } from "@pocket-check/types";
+import type { PresetItem, PresetRoutine } from "@minicheck/types";
 
 export type { PresetItem, PresetRoutine };
 

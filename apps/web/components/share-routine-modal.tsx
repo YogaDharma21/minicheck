@@ -12,7 +12,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Share2, Copy, Check, Link as LinkIcon, Sparkles } from "lucide-react"
-import { encodeRoutinePayload } from "@pocket-check/presets"
+import { encodeRoutinePayload } from "@minicheck/presets"
 
 interface ShareRoutineModalProps {
   open: boolean
@@ -73,7 +73,7 @@ export function ShareRoutineModal({
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
             Anyone with this link can preview and 1-click import this checklist
-            into their PocketCheck account.
+            into their MiniCheck account.
           </DialogDescription>
         </DialogHeader>
 

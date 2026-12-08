@@ -11,7 +11,7 @@ function ThemeProvider({
     <NextThemesProvider
       attribute="class"
       defaultTheme="dark"
-      storageKey="pocketcheck-theme"
+      storageKey="minicheck-theme"
       enableSystem
       disableTransitionOnChange
       {...props}

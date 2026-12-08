@@ -42,11 +42,11 @@ export function createTray(window: BrowserWindow): Tray {
   }
 
   tray = new Tray(icon);
-  tray.setToolTip('PocketCheck - Smart Routine Checklist');
+  tray.setToolTip('MiniCheck - Smart Routine Checklist');
 
   const contextMenu = Menu.buildFromTemplate([
     {
-      label: 'Show PocketCheck',
+      label: 'Show MiniCheck',
       click: () => {
         showAndFocusWindow();
       },
@@ -66,7 +66,7 @@ export function createTray(window: BrowserWindow): Tray {
     },
     { type: 'separator' },
     {
-      label: 'Quit PocketCheck',
+      label: 'Quit MiniCheck',
       click: () => {
         setIsQuitting(true);
         destroyTray();

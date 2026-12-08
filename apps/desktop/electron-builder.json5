@@ -1,8 +1,8 @@
 {
   "$schema": "https://raw.githubusercontent.com/electron-userland/electron-builder/master/packages/app-builder-lib/scheme.json",
-  "appId": "com.pocketcheck.desktop",
-  "productName": "PocketCheck",
-  "copyright": "Copyright © 2026 PocketCheck",
+  "appId": "com.minicheck.desktop",
+  "productName": "MiniCheck",
+  "copyright": "Copyright © 2026 MiniCheck",
   "directories": {
     "output": "release/${version}",
     "buildResources": "build"
@@ -37,8 +37,8 @@
     "allowToChangeInstallationDirectory": true,
     "createDesktopShortcut": "always",
     "createStartMenuShortcut": true,
-    "shortcutName": "PocketCheck",
-    "uninstallDisplayName": "PocketCheck"
+    "shortcutName": "MiniCheck",
+    "uninstallDisplayName": "MiniCheck"
   },
   "mac": {
     "target": [
@@ -84,6 +84,6 @@
     "icon": "build/icon.png",
     "category": "Utility",
     "synopsis": "Intelligent everyday carry and departure checklist",
-    "description": "PocketCheck is a cross-platform desktop application for intelligent everyday carry and departure routine management."
+    "description": "MiniCheck is a cross-platform desktop application for intelligent everyday carry and departure routine management."
   }
 }

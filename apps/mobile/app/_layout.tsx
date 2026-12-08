@@ -75,7 +75,7 @@ function InitialLayout() {
       >
         <Ionicons name="cube" size={56} color={colors.primary} />
         <Text style={[styles.loadingText, { color: colors.mutedForeground }]}>
-          LOADING POCKETCHECK...
+          LOADING MINICHECK...
         </Text>
         <ActivityIndicator size="large" color={colors.primary} style={{ marginTop: 16 }} />
       </View>

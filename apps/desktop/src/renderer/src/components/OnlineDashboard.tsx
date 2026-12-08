@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef, useCallback, useMemo } from "react";
 import { useMutation, useQuery } from "convex/react";
-import { api, type Id } from "@pocket-check/convex";
+import { api, type Id } from "@minicheck/convex";
 import {
   Check,
   PackageCheck,
@@ -52,7 +52,7 @@ import {
   decodeRoutinePayload,
   PresetRoutine,
   SharedRoutinePayload,
-} from "@pocket-check/presets";
+} from "@minicheck/presets";
 import {
   playCheckSound,
   playUncheckSound,
@@ -146,24 +146,24 @@ export function OnlineDashboard({
   const itemInputRef = useRef<HTMLInputElement>(null);
 
   // Live Convex mutations & queries
-  const ensureInitialized = useMutation(api.pocketcheck.ensureInitialized);
-  const addRoutine = useMutation(api.pocketcheck.addRoutine);
-  const updateRoutine = useMutation(api.pocketcheck.updateRoutine);
-  const deleteRoutine = useMutation(api.pocketcheck.deleteRoutine);
-  const addItem = useMutation(api.pocketcheck.addItem);
-  const addItemsBatch = useMutation(api.pocketcheck.addItemsBatch);
-  const applyPreset = useMutation(api.pocketcheck.applyPreset);
-  const editItemMutation = useMutation(api.pocketcheck.editItem);
-  const toggleItem = useMutation(api.pocketcheck.toggleItem);
-  const deleteItem = useMutation(api.pocketcheck.deleteItem);
-  const resetItems = useMutation(api.pocketcheck.resetItems);
-  const deleteAllItems = useMutation(api.pocketcheck.deleteAllItems);
-  const restoreItems = useMutation(api.pocketcheck.restoreItems);
-  const checkAndExecuteAutoReset = useMutation(api.pocketcheck.checkAndExecuteAutoReset);
-  const reorderItems = useMutation(api.pocketcheck.reorderItems);
-  const reorderRoutines = useMutation(api.pocketcheck.reorderRoutines);
+  const ensureInitialized = useMutation(api.minicheck.ensureInitialized);
+  const addRoutine = useMutation(api.minicheck.addRoutine);
+  const updateRoutine = useMutation(api.minicheck.updateRoutine);
+  const deleteRoutine = useMutation(api.minicheck.deleteRoutine);
+  const addItem = useMutation(api.minicheck.addItem);
+  const addItemsBatch = useMutation(api.minicheck.addItemsBatch);
+  const applyPreset = useMutation(api.minicheck.applyPreset);
+  const editItemMutation = useMutation(api.minicheck.editItem);
+  const toggleItem = useMutation(api.minicheck.toggleItem);
+  const deleteItem = useMutation(api.minicheck.deleteItem);
+  const resetItems = useMutation(api.minicheck.resetItems);
+  const deleteAllItems = useMutation(api.minicheck.deleteAllItems);
+  const restoreItems = useMutation(api.minicheck.restoreItems);
+  const checkAndExecuteAutoReset = useMutation(api.minicheck.checkAndExecuteAutoReset);
+  const reorderItems = useMutation(api.minicheck.reorderItems);
+  const reorderRoutines = useMutation(api.minicheck.reorderRoutines);
 
-  const customRoutines = useQuery(api.pocketcheck.listRoutines);
+  const customRoutines = useQuery(api.minicheck.listRoutines);
   const isRoutinesLoading = customRoutines === undefined;
   const routinesList = useMemo(() => customRoutines ?? [], [customRoutines]);
   const currentRoutineObj =
@@ -172,7 +172,7 @@ export function OnlineDashboard({
   const effectiveRoutine = currentRoutineObj ? currentRoutineObj.name : "";
 
   const rawItems = useQuery(
-    api.pocketcheck.listItems,
+    api.minicheck.listItems,
     effectiveRoutine ? { routine: effectiveRoutine } : "skip"
   );
   const isItemsLoading = effectiveRoutine ? rawItems === undefined : false;
@@ -1767,7 +1767,7 @@ export function OnlineDashboard({
           setShowScheduleModal(true);
         }}
         onAbout={() => {
-          const url = "https://github.com/YogaDharma21/pocket-check";
+          const url = "https://github.com/YogaDharma21/minicheck";
           if (window.electronAPI?.openExternal) {
             void window.electronAPI.openExternal(url);
           } else {

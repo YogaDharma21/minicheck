@@ -1,5 +1,5 @@
 {
-  "name": "@pocket-check/weather",
+  "name": "@minicheck/weather",
   "version": "0.0.1",
   "private": true,
   "type": "module",
@@ -9,7 +9,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@pocket-check/types": "workspace:*"
+    "@minicheck/types": "workspace:*"
   },
   "scripts": {
     "test": "node --experimental-strip-types --test test/weather.test.ts",

@@ -10,9 +10,9 @@ import { Ionicons } from "@expo/vector-icons";
 import * as Location from "expo-location";
 import * as SecureStore from "expo-secure-store";
 import { Colors } from "../constants/theme";
-import { WeatherData, fetchDailyWeather } from "@pocket-check/weather";
+import { WeatherData, fetchDailyWeather } from "@minicheck/weather";
 
-const LOCATION_STORAGE_KEY = "pocket_check_user_location";
+const LOCATION_STORAGE_KEY = "minicheck_user_location";
 
 export interface WeatherBannerProps {
   currentRoutineItems: { name: string; isPacked: boolean }[];
