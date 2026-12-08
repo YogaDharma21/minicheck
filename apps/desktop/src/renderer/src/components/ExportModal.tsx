@@ -32,7 +32,7 @@ export function ExportModal({
   const [copied, setCopied] = React.useState(false);
 
   const generateMarkdown = () => {
-    let md = `# PocketCheck - ${routineName} Checklist\n\n`;
+    let md = `# MiniCheck - ${routineName} Checklist\n\n`;
     md += `*Exported on ${new Date().toLocaleDateString()}*\n\n`;
     items.forEach((item) => {
       const check = item.isPacked ? "[x]" : "[ ]";
@@ -76,7 +76,7 @@ export function ExportModal({
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `pocketcheck-${routineName.toLowerCase()}.${
+    a.download = `minicheck-${routineName.toLowerCase()}.${
       format === "markdown" ? "md" : "json"
     }`;
     document.body.appendChild(a);
@@ -93,7 +93,7 @@ export function ExportModal({
       <!DOCTYPE html>
       <html>
       <head>
-        <title>PocketCheck — ${routineName}</title>
+        <title>MiniCheck — ${routineName}</title>
         <style>
           body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 40px; color: #111; }
           h1 { font-size: 24px; margin-bottom: 4px; }
@@ -106,7 +106,7 @@ export function ExportModal({
         </style>
       </head>
       <body>
-        <h1>PocketCheck — ${routineName}</h1>
+        <h1>MiniCheck — ${routineName}</h1>
         <p class="subtitle">Printed on ${new Date().toLocaleDateString()}</p>
         <ul>
           ${items

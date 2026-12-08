@@ -1,1 +1,1 @@
-export type * from "@pocket-check/types";
+export type * from "@minicheck/types";

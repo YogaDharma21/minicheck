@@ -39,7 +39,7 @@ export function ExportModal({
 
   const generateMarkdown = () => {
     const date = new Date().toLocaleDateString();
-    let md = `# PocketChecker -- ${routineName} Checklist\n\n*Exported on ${date}*\n\n`;
+    let md = `# MiniCheck -- ${routineName} Checklist\n\n*Exported on ${date}*\n\n`;
     items.forEach((item) => {
       const checkbox = item.isPacked ? "[x]" : "[ ]";
       const quantity = item.quantity && item.quantity > 1 ? ` (${item.quantity}x)` : "";
@@ -70,7 +70,7 @@ export function ExportModal({
     try {
       await Share.share({
         message: content,
-        title: `PocketChecker - ${routineName} Export`,
+        title: `MiniCheck - ${routineName} Export`,
       });
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);

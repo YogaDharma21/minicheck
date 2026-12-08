@@ -38,7 +38,7 @@ export function AboutModal({ visible, onClose, theme }: AboutModalProps) {
             >
               <View style={styles.header}>
                 <Text style={[styles.title, { color: colors.foreground }]}>
-                  About PocketChecker
+                  About MiniCheck
                 </Text>
                 <TouchableOpacity onPress={onClose}>
                   <Ionicons
@@ -50,7 +50,7 @@ export function AboutModal({ visible, onClose, theme }: AboutModalProps) {
               </View>
 
               <Text style={[styles.description, { color: colors.foreground }]}>
-                PocketChecker is a minimal checklist tool designed to make sure
+                MiniCheck is a minimal checklist tool designed to make sure
                 you never forget your keys, wallet, phone, or essential items
                 before stepping out for work, gym, or custom routines.
               </Text>
@@ -65,7 +65,7 @@ export function AboutModal({ visible, onClose, theme }: AboutModalProps) {
                 ]}
                 onPress={() =>
                   Linking.openURL(
-                    "https://github.com/YogaDharma21/pocket-check"
+                    "https://github.com/YogaDharma21/minicheck"
                   )
                 }
               >
@@ -79,7 +79,7 @@ export function AboutModal({ visible, onClose, theme }: AboutModalProps) {
                   ellipsizeMode="tail"
                   style={[styles.githubText, { color: colors.foreground }]}
                 >
-                  github.com/yogaDharma21/pocket-check
+                  github.com/YogaDharma21/minicheck
                 </Text>
                 <Ionicons
                   name="open-outline"

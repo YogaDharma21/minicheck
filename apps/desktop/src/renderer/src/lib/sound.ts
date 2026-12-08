@@ -1,5 +1,5 @@
 /**
- * Synthesized Web Audio API sound effects for PocketCheck Desktop.
+ * Synthesized Web Audio API sound effects for MiniCheck Desktop.
  * Generates instant, crisp tactile sounds without external audio asset downloads.
  */
 
@@ -21,7 +21,7 @@ function getAudioContext(): AudioContext | null {
   return audioCtx;
 }
 
-const SOUND_STORAGE_KEY = "pocketcheck_sound_enabled";
+const SOUND_STORAGE_KEY = "minicheck_sound_enabled";
 
 export function isSoundEnabled(): boolean {
   if (typeof window === "undefined") return true;

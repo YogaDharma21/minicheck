@@ -46,7 +46,7 @@ import {
   detectIconForItem,
   decodeRoutinePayload,
   PresetRoutine,
-} from "@pocket-check/presets";
+} from "@minicheck/presets";
 import {
   playCheckSound,
   playUncheckSound,
@@ -1512,7 +1512,7 @@ function OfflineDashboard({
           setShowScheduleModal(true);
         }}
         onAbout={() => {
-          const url = "https://github.com/YogaDharma21/pocket-check";
+          const url = "https://github.com/YogaDharma21/minicheck";
           if (window.electronAPI?.openExternal) {
             void window.electronAPI.openExternal(url);
           } else {

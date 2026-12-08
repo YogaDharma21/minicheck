@@ -16,12 +16,12 @@ import {
   isWeatherCacheFresh,
   getRoundedCoordsKey,
   type WeatherCacheEntry,
-} from "@pocket-check/weather";
+} from "@minicheck/weather";
 import { Button } from "@/components/ui/button";
 import { useDesktopNotifications } from "@/hooks/useDesktopNotifications";
 
-const LOCATION_STORAGE_KEY = "pocket_check_user_location";
-const WEATHER_CACHE_KEY = "pocket_check_weather_cache_v1";
+const LOCATION_STORAGE_KEY = "minicheck_user_location";
+const WEATHER_CACHE_KEY = "minicheck_weather_cache_v1";
 
 interface WeatherAlertBannerProps {
   currentRoutineItems: Array<{ name: string; isPacked: boolean }>;
@@ -46,11 +46,11 @@ export function WeatherAlertBanner({
       if (data.suggestion && !notificationSentRef.current) {
         notificationSentRef.current = true;
         if (data.isRainExpected) {
-          sendNotification("PocketCheck Weather Alert", data.suggestion, "Umbrella");
+          sendNotification("MiniCheck Weather Alert", data.suggestion, "Umbrella");
         } else if (data.isHotDay) {
-          sendNotification("PocketCheck Weather Alert", data.suggestion, "Sun");
+          sendNotification("MiniCheck Weather Alert", data.suggestion, "Sun");
         } else if (data.isColdDay) {
-          sendNotification("PocketCheck Weather Alert", data.suggestion, "Thermometer");
+          sendNotification("MiniCheck Weather Alert", data.suggestion, "Thermometer");
         }
       }
     },

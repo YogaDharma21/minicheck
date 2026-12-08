@@ -1,9 +1,9 @@
 /**
  * In-Memory & LocalStorage Database Store simulating Convex backend behavior
- * Enables 100% offline standalone operation for PocketCheck Desktop.
+ * Enables 100% offline standalone operation for MiniCheck Desktop.
  */
 
-import { SMART_PRESETS } from "@pocket-check/presets";
+import { SMART_PRESETS } from "@minicheck/presets";
 
 export interface Item {
   _id: string;
@@ -38,7 +38,7 @@ export class InMemoryConvexDB {
   private listeners: Set<Listener> = new Set();
   private storageKeyPrefix: string;
 
-  constructor(storageKeyPrefix: string = "pocketcheck") {
+  constructor(storageKeyPrefix: string = "minicheck") {
     this.storageKeyPrefix = storageKeyPrefix;
     this.loadFromStorage();
   }

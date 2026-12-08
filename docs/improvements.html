@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PocketCheck - Improvement &amp; Refactoring Matrix</title>
+  <title>MiniCheck - Improvement &amp; Refactoring Matrix</title>
   <style>
     :root {
       --background: #08090b;
@@ -792,7 +792,7 @@
             </svg>
           </div>
           <div>
-            <h1>PocketCheck Improvement Matrix</h1>
+            <h1>MiniCheck Improvement Matrix</h1>
           </div>
         </div>
 
@@ -952,7 +952,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "pocketcheck_proposals_status_v1";
+    const STORAGE_KEY = "minicheck_proposals_status_v1";
 
     const proposals = [
       // 1. NEW FEATURES (15 items)
@@ -971,7 +971,7 @@
         subsystem: "Convex / Backend",
         title: "Server-Side Scheduled Auto-Resets via Convex Crons",
         score: 10,
-        seam: "packages/convex/convex/crons.ts, packages/convex/convex/pocketcheck.ts",
+        seam: "packages/convex/convex/crons.ts, packages/convex/convex/minicheck.ts",
         description: "Replace fragile client-side interval polling with native Convex crons. Runs an hourly scheduled job checking all user routines against their stored autoResetTime and user local timezone, executing auto-resets even if the app remains closed for days."
       },
       {
@@ -1016,7 +1016,7 @@
         subsystem: "Convex / Realtime",
         title: "Multi-User Collaborative Shared Routines",
         score: 9,
-        seam: "packages/convex/convex/schema.ts, packages/convex/convex/pocketcheck.ts",
+        seam: "packages/convex/convex/schema.ts, packages/convex/convex/minicheck.ts",
         description: "Extend Convex schema with a sharedRoutines table and role-based permissions (viewer, editor). Enables families and travel groups to collaboratively pack shared luggage with live status sync across devices."
       },
       {
@@ -1127,7 +1127,7 @@
         title: "Standardize Shared Package Imports (Eliminate Code Duplication)",
         score: 9,
         seam: "apps/web/lib/, apps/desktop/src/renderer/src/lib/, apps/mobile/lib/",
-        description: "Remove redundant local file wrappers and unify domain types, preset definitions, and weather parsing directly from @pocket-check/presets, @pocket-check/weather, and @pocket-check/types."
+        description: "Remove redundant local file wrappers and unify domain types, preset definitions, and weather parsing directly from @minicheck/presets, @minicheck/weather, and @minicheck/types."
       },
       {
         id: "ADJ-05",
@@ -1135,7 +1135,7 @@
         subsystem: "Backend / Date",
         title: "Timezone-Aware Local Date Formatting in Convex Auto-Reset Calls",
         score: 9,
-        seam: "apps/web/components/dashboard.tsx, packages/convex/convex/pocketcheck.ts",
+        seam: "apps/web/components/dashboard.tsx, packages/convex/convex/minicheck.ts",
         description: "Pass client timezone offset or local ISO date instead of UTC toISOString().split('T')[0] to prevent auto-reset misfiring on the wrong calendar day."
       },
       {
@@ -1181,7 +1181,7 @@
         title: "Update Stale docs/architecture.md to Document Turborepo Workspaces",
         score: 8,
         seam: "docs/architecture.md",
-        description: "Rewrite docs/architecture.md to eliminate obsolete starter-kit / No Shared Code claims, accurately detailing Turborepo workspaces, shared @pocket-check/* packages, and monorepo build pipelines."
+        description: "Rewrite docs/architecture.md to eliminate obsolete starter-kit / No Shared Code claims, accurately detailing Turborepo workspaces, shared @minicheck/* packages, and monorepo build pipelines."
       },
       {
         id: "ADJ-11",
@@ -1237,7 +1237,7 @@
         title: "Fix Broken Routine Share URL Generation in Desktop Electron App",
         score: 10,
         seam: "apps/desktop/src/renderer/src/components/ShareRoutineModal.tsx",
-        description: "Desktop app generates window.location.origin + '?import=...', yielding http://localhost:5173/?import=... or file:/// which fails when sent to other users. Replace with public web domain (https://pocketcheck.app or VITE_WEB_APP_URL)."
+        description: "Desktop app generates window.location.origin + '?import=...', yielding http://localhost:5173/?import=... or file:/// which fails when sent to other users. Replace with public web domain (https://minicheck.app or VITE_WEB_APP_URL)."
       },
       {
         id: "BUG-02",
@@ -1245,7 +1245,7 @@
         subsystem: "Web / Auto-Reset",
         title: "Fix Multi-Routine Auto-Reset Ignored When Not Actively Focused",
         score: 10,
-        seam: "apps/web/components/dashboard.tsx, packages/convex/convex/pocketcheck.ts",
+        seam: "apps/web/components/dashboard.tsx, packages/convex/convex/minicheck.ts",
         description: "dashboard.tsx line 217 only verifies currentRoutineObj for auto-reset. If a user configures 4 scheduled routines, the other 3 are never auto-reset unless each is explicitly opened. Must iterate and check all user routines."
       },
       {
@@ -1263,7 +1263,7 @@
         subsystem: "Date / Timezone",
         title: "Fix UTC Date Mismatch in Auto-Reset Calendar Verification",
         score: 9,
-        seam: "apps/web/components/dashboard.tsx, packages/convex/convex/pocketcheck.ts",
+        seam: "apps/web/components/dashboard.tsx, packages/convex/convex/minicheck.ts",
         description: "Using now.toISOString().split('T')[0] evaluates the date in UTC. In UTC+7 to UTC+12 or UTC-5 to UTC-10, this records the reset against the wrong day or prevents daily resets from running at morning departure hours."
       },
       {
@@ -1291,7 +1291,7 @@
         title: "Fix Em Dash Violations in Export Markdown & Tray Tooltips",
         score: 8,
         seam: "apps/desktop/src/main/tray.ts, apps/web/components/export-modal.tsx, apps/desktop/src/renderer/src/components/ExportModal.tsx",
-        description: "Multiple components hardcode em dashes and a typo '# PocketChecker -' instead of regular hyphens and 'PocketCheck', violating strict repo zero-em-dash rules."
+        description: "Multiple components hardcode em dashes and a typo '# PocketChecker -' instead of regular hyphens and 'MiniCheck', violating strict repo zero-em-dash rules."
       },
       {
         id: "BUG-08",
@@ -1317,7 +1317,7 @@
         subsystem: "Convex / Database",
         title: "Fix Redundant Database Writes in reorderItems Mutation",
         score: 8,
-        seam: "packages/convex/convex/pocketcheck.ts",
+        seam: "packages/convex/convex/minicheck.ts",
         description: "reorderItems unconditionally patches every item in the routine with order: i, even if their order hasn't changed. Should only patch items whose order actually changed to reduce Convex write mutation load."
       },
       {
@@ -1335,7 +1335,7 @@
         subsystem: "Backend / Validation",
         title: "Fix Missing Validation on Routine Name Length and Special Characters",
         score: 7,
-        seam: "packages/convex/convex/pocketcheck.ts",
+        seam: "packages/convex/convex/minicheck.ts",
         description: "Routine and item creation mutations accept arbitrary strings, including empty strings or multi-thousand character payloads without length caps or whitespace trimming."
       },
       {
@@ -1344,7 +1344,7 @@
         subsystem: "Data Consistency",
         title: "Fix Item Quantity 1 vs Undefined Inconsistency in Schema & Previews",
         score: 7,
-        seam: "packages/convex/convex/pocketcheck.ts, apps/web/components/dashboard.tsx",
+        seam: "packages/convex/convex/minicheck.ts, apps/web/components/dashboard.tsx",
         description: "Convex mutations save quantity: quantity && quantity > 1 ? quantity : undefined, while forms allow setting 1, causing discrepancy between undefined and 1 across export generators and UI counters."
       },
       {
@@ -1715,7 +1715,7 @@
         item.category === "adjustment" ? "Adjustment" : "Bug Fix";
 
       const prompt = [
-        `Implement ticket ${item.id} for PocketCheck: "${item.title}"`,
+        `Implement ticket ${item.id} for MiniCheck: "${item.title}"`,
         ``,
         `Type: ${categoryLabel}`,
         `Priority Score: ${item.score}/10`,
@@ -1754,7 +1754,7 @@
 
     function exportMarkdownSummary() {
       const statuses = loadStatuses();
-      let md = "# PocketCheck Improvement & Refactoring Matrix\n\n";
+      let md = "# MiniCheck Improvement & Refactoring Matrix\n\n";
       md += `Generated: ${new Date().toISOString().split("T")[0]}\n\n`;
       md += "| ID | Status | Category | Subsystem | Score | Title | Impact Seam |\n";
       md += "| :--- | :--- | :--- | :--- | :---: | :--- | :--- |\n";
@@ -1770,7 +1770,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "pocketcheck-improvements.md";
+      a.download = "minicheck-improvements.md";
       a.click();
       URL.revokeObjectURL(url);
     }

@@ -41,7 +41,7 @@ const OfflineDataContext = createContext<OfflineDataContextType | null>(null);
 export function useOfflineData() {
   const ctx = useContext(OfflineDataContext);
   if (!ctx) {
-    const fallbackDb = new InMemoryConvexDB("pocketcheck_desktop");
+    const fallbackDb = new InMemoryConvexDB("minicheck_desktop");
     return {
       db: fallbackDb,
       userId: "local_desktop_user",
@@ -57,7 +57,7 @@ export function useOfflineData() {
 }
 
 export function OfflineDataProvider({ children }: { children: ReactNode }) {
-  const [db] = useState(() => new InMemoryConvexDB("pocketcheck_desktop"));
+  const [db] = useState(() => new InMemoryConvexDB("minicheck_desktop"));
   const userId = "local_desktop_user";
   const [routines, setRoutines] = useState<Routine[]>([]);
   const [items, setItems] = useState<Item[]>([]);

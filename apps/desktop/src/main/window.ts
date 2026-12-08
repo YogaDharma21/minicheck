@@ -165,7 +165,7 @@ export function createWindow(): BrowserWindow {
   // Sanitize userAgent to remove Electron identifiers so Google OAuth works seamlessly in Electron
   const cleanUserAgent = mainWindow.webContents.userAgent
     .replace(/Electron\/\S+\s?/g, '')
-    .replace(/pocket-check\/\S+\s?/gi, '')
+    .replace(/minicheck\/\S+\s?/gi, '')
     .replace(/desktop\/\S+\s?/gi, '');
   mainWindow.webContents.setUserAgent(cleanUserAgent);
 

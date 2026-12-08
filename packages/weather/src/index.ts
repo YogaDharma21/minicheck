@@ -1,4 +1,4 @@
-import type { WeatherData } from "@pocket-check/types";
+import type { WeatherData } from "@minicheck/types";
 
 export type { WeatherData };
 

@@ -9,7 +9,7 @@ const SUCCESS_HTML = `<!DOCTYPE html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PocketCheck - Signed In</title>
+  <title>MiniCheck - Signed In</title>
   <style>
     body {
       background: #000000;
@@ -74,12 +74,12 @@ const SUCCESS_HTML = `<!DOCTYPE html>
   <div class="card">
     <div class="icon-box">&#10003;</div>
     <h1>Signed In Successfully</h1>
-    <p>You have authenticated with Google. You can now close this browser tab and return to PocketCheck.</p>
-    <div class="badge">PocketCheck Desktop</div>
+    <p>You have authenticated with Google. You can now close this browser tab and return to MiniCheck.</p>
+    <div class="badge">MiniCheck Desktop</div>
   </div>
   <script>
     try {
-      window.location.href = 'pocketcheck://auth-callback' + window.location.search;
+      window.location.href = 'minicheck://auth-callback' + window.location.search;
     } catch (e) {}
   </script>
 </body>

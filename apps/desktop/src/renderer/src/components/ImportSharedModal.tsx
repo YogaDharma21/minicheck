@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Sparkles, Download } from "lucide-react";
-import type { SharedRoutinePayload } from "@pocket-check/presets";
+import type { SharedRoutinePayload } from "@minicheck/presets";
 
 interface ImportSharedModalProps {
   open: boolean;
@@ -107,7 +107,7 @@ export function ImportSharedModal({
             ) : (
               <Download className="h-4 w-4" />
             )}
-            Import to PocketCheck
+            Import to MiniCheck
           </Button>
         </DialogFooter>
       </DialogContent>
