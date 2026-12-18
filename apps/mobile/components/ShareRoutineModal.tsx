@@ -12,7 +12,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Colors } from "../constants/theme";
 import { renderItemIconHelper } from "./IconPicker";
 import { renderRoutineIconHelper } from "./RoutineSwitcher";
-import { encodeRoutinePayload } from "@pocket-check/presets";
+import { encodeRoutinePayload } from "@minicheck/presets";
 
 export interface ShareRoutineModalProps {
   visible: boolean;
@@ -63,8 +63,8 @@ export function ShareRoutineModal({
   const handleShare = async () => {
     try {
       await Share.share({
-        message: `Check out my "${routineName}" packing checklist on PocketCheck: ${shareUrl}`,
-        title: `PocketCheck - Share ${routineName}`,
+        message: `Check out my "${routineName}" packing checklist on MiniCheck: ${shareUrl}`,
+        title: `MiniCheck - Share ${routineName}`,
       });
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
@@ -90,7 +90,7 @@ export function ShareRoutineModal({
               </View>
 
               <Text style={[styles.description, { color: colors.mutedForeground }]}>
-                Anyone with this link can 1-click import this checklist into their PocketChecker account.
+                Anyone with this link can 1-click import this checklist into their MiniCheck account.
               </Text>
 
               <View style={[styles.previewCard, { backgroundColor: colors.muted, borderColor: colors.border }]}>

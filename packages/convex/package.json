@@ -1,5 +1,5 @@
 {
-  "name": "@pocket-check/convex",
+  "name": "@minicheck/convex",
   "version": "0.0.1",
   "private": true,
   "type": "module",
@@ -15,7 +15,7 @@
     "dev": "convex dev",
     "codegen": "convex codegen",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test test/pocketcheck.test.ts"
+    "test": "node --experimental-strip-types --test test/minicheck.test.ts"
   },
   "dependencies": {
     "convex": "^1.45.0"

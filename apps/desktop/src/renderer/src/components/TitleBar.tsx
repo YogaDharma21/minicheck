@@ -77,7 +77,7 @@ export function TitleBar(_props?: TitleBarProps) {
         <div className="flex h-5 w-5 items-center justify-center rounded-md overflow-hidden border border-border/50 shadow-xs shrink-0">
           <img
             src="/icon.png"
-            alt="PocketCheck"
+            alt="MiniCheck"
             className="h-full w-full object-contain"
           />
         </div>
@@ -86,7 +86,7 @@ export function TitleBar(_props?: TitleBarProps) {
             isLoggedOut ? "text-white" : "text-foreground"
           }`}
         >
-          PocketCheck
+          MiniCheck
         </span>
       </div>
 

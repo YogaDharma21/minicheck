@@ -68,7 +68,7 @@ function createPng(width, height, pixelShader) {
   return Buffer.concat([signature, ihdrChunk, idatChunk, iendChunk]);
 }
 
-// Shader for Main PocketCheck App Icon (Emerald green #10B981 rounded icon with white checkmark)
+// Shader for Main MiniCheck App Icon (Emerald green #10B981 rounded icon with white checkmark)
 function appIconShader(x, y, width, height) {
   const nx = (x / width) * 2 - 1; // -1 to 1
   const ny = (y / height) * 2 - 1; // -1 to 1

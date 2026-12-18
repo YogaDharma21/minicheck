@@ -3,7 +3,7 @@
 import { useEffect, useState, useRef, useCallback, useMemo } from "react"
 import Image from "next/image"
 import { useMutation, useQuery } from "convex/react"
-import { api, type Id } from "@pocket-check/convex"
+import { api, type Id } from "@minicheck/convex"
 import { UserButton } from "@clerk/nextjs"
 import {
   Check,
@@ -65,7 +65,7 @@ import {
   decodeRoutinePayload,
   PresetRoutine,
   SharedRoutinePayload,
-} from "@pocket-check/presets"
+} from "@minicheck/presets"
 
 interface RestorableItem {
   routine: string
@@ -152,26 +152,26 @@ export function Dashboard() {
   const itemInputRef = useRef<HTMLInputElement>(null)
 
   // Convex mutations & queries
-  const ensureInitialized = useMutation(api.pocketcheck.ensureInitialized)
-  const addRoutine = useMutation(api.pocketcheck.addRoutine)
-  const updateRoutine = useMutation(api.pocketcheck.updateRoutine)
-  const deleteRoutine = useMutation(api.pocketcheck.deleteRoutine)
-  const addItem = useMutation(api.pocketcheck.addItem)
-  const addItemsBatch = useMutation(api.pocketcheck.addItemsBatch)
-  const applyPreset = useMutation(api.pocketcheck.applyPreset)
-  const editItemMutation = useMutation(api.pocketcheck.editItem)
-  const toggleItem = useMutation(api.pocketcheck.toggleItem)
-  const deleteItem = useMutation(api.pocketcheck.deleteItem)
-  const resetItems = useMutation(api.pocketcheck.resetItems)
-  const deleteAllItems = useMutation(api.pocketcheck.deleteAllItems)
-  const restoreItems = useMutation(api.pocketcheck.restoreItems)
+  const ensureInitialized = useMutation(api.minicheck.ensureInitialized)
+  const addRoutine = useMutation(api.minicheck.addRoutine)
+  const updateRoutine = useMutation(api.minicheck.updateRoutine)
+  const deleteRoutine = useMutation(api.minicheck.deleteRoutine)
+  const addItem = useMutation(api.minicheck.addItem)
+  const addItemsBatch = useMutation(api.minicheck.addItemsBatch)
+  const applyPreset = useMutation(api.minicheck.applyPreset)
+  const editItemMutation = useMutation(api.minicheck.editItem)
+  const toggleItem = useMutation(api.minicheck.toggleItem)
+  const deleteItem = useMutation(api.minicheck.deleteItem)
+  const resetItems = useMutation(api.minicheck.resetItems)
+  const deleteAllItems = useMutation(api.minicheck.deleteAllItems)
+  const restoreItems = useMutation(api.minicheck.restoreItems)
   const checkAndExecuteAutoReset = useMutation(
-    api.pocketcheck.checkAndExecuteAutoReset
+    api.minicheck.checkAndExecuteAutoReset
   )
-  const reorderItems = useMutation(api.pocketcheck.reorderItems)
-  const reorderRoutines = useMutation(api.pocketcheck.reorderRoutines)
+  const reorderItems = useMutation(api.minicheck.reorderItems)
+  const reorderRoutines = useMutation(api.minicheck.reorderRoutines)
 
-  const customRoutines = useQuery(api.pocketcheck.listRoutines)
+  const customRoutines = useQuery(api.minicheck.listRoutines)
   const isRoutinesLoading = customRoutines === undefined
   const routinesList = useMemo(() => customRoutines ?? [], [customRoutines])
   const currentRoutineObj =
@@ -180,7 +180,7 @@ export function Dashboard() {
   const effectiveRoutine = currentRoutineObj ? currentRoutineObj.name : ""
 
   const rawItems = useQuery(
-    api.pocketcheck.listItems,
+    api.minicheck.listItems,
     effectiveRoutine ? { routine: effectiveRoutine } : "skip"
   )
   const isItemsLoading = effectiveRoutine ? rawItems === undefined : false
@@ -639,7 +639,7 @@ export function Dashboard() {
             <div className="overflow-hidden rounded-xl border border-border shadow-xs">
               <Image
                 src="/icon-192.png"
-                alt="PocketChecker"
+                alt="MiniCheck"
                 width={36}
                 height={36}
                 className="h-7 w-7 object-contain sm:h-9 sm:w-9"
@@ -647,7 +647,7 @@ export function Dashboard() {
             </div>
             <div>
               <h1 className="text-base leading-none font-bold tracking-tight text-foreground sm:text-xl md:text-2xl">
-                POCKET<span className="text-primary">CHECKER</span>
+                MINI<span className="text-primary">CHECK</span>
               </h1>
             </div>
           </div>
@@ -660,7 +660,7 @@ export function Dashboard() {
               variant="ghost"
               size="icon"
               onClick={() => setShowAboutDialog(true)}
-              title="About PocketChecker"
+              title="About MiniCheck"
               className="hidden h-8 w-8 cursor-pointer rounded-lg text-foreground hover:bg-muted sm:inline-flex sm:h-9 sm:w-9"
             >
               <Info className="h-4 w-4 sm:h-5 sm:w-5" />
@@ -1966,7 +1966,7 @@ export function Dashboard() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="text-xs font-black text-foreground">
-                    About PocketChecker
+                    About MiniCheck
                   </div>
                   <div className="text-[10px] text-muted-foreground">
                     Version info and repository
@@ -1982,18 +1982,18 @@ export function Dashboard() {
       <Dialog open={showAboutDialog} onOpenChange={setShowAboutDialog}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>About PocketChecker</DialogTitle>
+            <DialogTitle>About MiniCheck</DialogTitle>
           </DialogHeader>
 
           <div className="space-y-4 py-2 select-none">
             <p className="text-sm leading-relaxed font-bold text-foreground">
-              PocketChecker is an everyday carry checklist platform designed to
+              MiniCheck is an everyday carry checklist platform designed to
               ensure you never leave essential gear behind before stepping out
               for work, gym, or custom routines.
             </p>
 
             <a
-              href="https://github.com/YogaDharma21/pocket-check"
+              href="https://github.com/YogaDharma21/minicheck"
               target="_blank"
               rel="noopener noreferrer"
               className="block pt-1"
@@ -2004,7 +2004,7 @@ export function Dashboard() {
               >
                 <GitBranch className="h-4 w-4 shrink-0 text-primary" />
                 <span className="min-w-0 flex-1 truncate text-center">
-                  github.com/yogaDharma21/pocket-check
+                  github.com/YogaDharma21/minicheck
                 </span>
                 <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-60" />
               </Button>

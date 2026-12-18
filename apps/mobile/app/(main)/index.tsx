@@ -16,7 +16,7 @@ import * as Linking from "expo-linking"
 import * as Haptics from "expo-haptics"
 import { useQuery, useMutation } from "convex/react"
 import { Ionicons } from "@expo/vector-icons"
-import { api, type Id } from "@pocket-check/convex"
+import { api, type Id } from "@minicheck/convex"
 import { Colors } from "../../constants/theme"
 
 import { ProgressCard } from "../../components/ProgressCard"
@@ -39,7 +39,7 @@ import { UndoToast } from "../../components/UndoToast"
 import { FloatingNavbar } from "../../components/FloatingNavbar"
 import { UserProfileModal } from "../../components/UserProfileModal"
 import { ConfirmModal } from "../../components/ConfirmModal"
-import { PresetRoutine } from "@pocket-check/presets"
+import { PresetRoutine } from "@minicheck/presets"
 import {
   decodeRoutinePayload,
   parseRoutineFromUrl,
@@ -156,26 +156,26 @@ export default function DashboardScreen() {
   } | null>(null)
 
   // Convex mutations & queries
-  const ensureInitialized = useMutation(api.pocketcheck.ensureInitialized)
-  const addRoutine = useMutation(api.pocketcheck.addRoutine)
-  const updateRoutine = useMutation(api.pocketcheck.updateRoutine)
-  const deleteRoutine = useMutation(api.pocketcheck.deleteRoutine)
-  const addItem = useMutation(api.pocketcheck.addItem)
-  const addItemsBatch = useMutation(api.pocketcheck.addItemsBatch)
-  const applyPreset = useMutation(api.pocketcheck.applyPreset)
-  const editItemMutation = useMutation(api.pocketcheck.editItem)
-  const toggleItem = useMutation(api.pocketcheck.toggleItem)
-  const deleteItem = useMutation(api.pocketcheck.deleteItem)
-  const resetItems = useMutation(api.pocketcheck.resetItems)
-  const deleteAllItems = useMutation(api.pocketcheck.deleteAllItems)
-  const restoreItems = useMutation(api.pocketcheck.restoreItems)
+  const ensureInitialized = useMutation(api.minicheck.ensureInitialized)
+  const addRoutine = useMutation(api.minicheck.addRoutine)
+  const updateRoutine = useMutation(api.minicheck.updateRoutine)
+  const deleteRoutine = useMutation(api.minicheck.deleteRoutine)
+  const addItem = useMutation(api.minicheck.addItem)
+  const addItemsBatch = useMutation(api.minicheck.addItemsBatch)
+  const applyPreset = useMutation(api.minicheck.applyPreset)
+  const editItemMutation = useMutation(api.minicheck.editItem)
+  const toggleItem = useMutation(api.minicheck.toggleItem)
+  const deleteItem = useMutation(api.minicheck.deleteItem)
+  const resetItems = useMutation(api.minicheck.resetItems)
+  const deleteAllItems = useMutation(api.minicheck.deleteAllItems)
+  const restoreItems = useMutation(api.minicheck.restoreItems)
   const checkAndExecuteAutoReset = useMutation(
-    api.pocketcheck.checkAndExecuteAutoReset
+    api.minicheck.checkAndExecuteAutoReset
   )
-  const reorderItems = useMutation(api.pocketcheck.reorderItems)
-  const reorderRoutines = useMutation(api.pocketcheck.reorderRoutines)
+  const reorderItems = useMutation(api.minicheck.reorderItems)
+  const reorderRoutines = useMutation(api.minicheck.reorderRoutines)
 
-  const rawRoutines = useQuery(api.pocketcheck.listRoutines)
+  const rawRoutines = useQuery(api.minicheck.listRoutines)
   const isRoutinesLoading = rawRoutines === undefined
   const routines: RoutineItem[] = (rawRoutines ?? []).map((r) => ({
     _id: r._id,
@@ -197,7 +197,7 @@ export default function DashboardScreen() {
   const currentRoutineObj = routines.find((r) => r.name === effectiveRoutine)
 
   const rawItems = useQuery(
-    api.pocketcheck.listItems,
+    api.minicheck.listItems,
     effectiveRoutine ? { routine: effectiveRoutine } : "skip"
   )
   const isItemsLoading = effectiveRoutine ? rawItems === undefined : false
@@ -623,7 +623,7 @@ export default function DashboardScreen() {
     setConfirmDialog({
       visible: true,
       title: "Sign Out",
-      message: "Are you sure you want to log out of PocketChecker?",
+      message: "Are you sure you want to log out of MiniCheck?",
       confirmText: "Log Out",
       cancelText: "Stay Signed In",
       variant: "destructive",
@@ -669,8 +669,8 @@ export default function DashboardScreen() {
               />
             </View>
             <Text style={[styles.headerTitle, { color: colors.foreground }]}>
-              POCKET
-              <Text style={{ color: colors.mutedForeground }}>CHECKER</Text>
+              MINI
+              <Text style={{ color: colors.mutedForeground }}>CHECK</Text>
             </Text>
           </View>
 

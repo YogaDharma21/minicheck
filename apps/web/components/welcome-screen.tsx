@@ -23,7 +23,7 @@ export function WelcomeScreen() {
             <div className="shrink-0 overflow-hidden rounded-2xl shadow-md border border-border">
               <Image
                 src="/icon-192.png"
-                alt="PocketCheck"
+                alt="MiniCheck"
                 width={48}
                 height={48}
                 className="h-10 w-10 sm:h-12 sm:w-12 object-contain"
@@ -31,7 +31,7 @@ export function WelcomeScreen() {
               />
             </div>
             <h1 className="text-3xl font-black tracking-tight text-foreground sm:text-5xl">
-              POCKET<span className="text-primary">CHECK</span>
+              MINI<span className="text-primary">CHECK</span>
             </h1>
           </div>
 

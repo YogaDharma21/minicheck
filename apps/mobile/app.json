@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "PocketChecker",
-    "slug": "pocket-check-mobile",
+    "name": "MiniCheck",
+    "slug": "minicheck-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "pocketcheck",
+    "scheme": "minicheck",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,

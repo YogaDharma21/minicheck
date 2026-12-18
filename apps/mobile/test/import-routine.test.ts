@@ -7,7 +7,7 @@ import {
 } from "../lib/import-routine.ts"
 
 test("extractImportParam extracts import param from custom scheme", () => {
-  const url = "pocketcheck://?import=testPayload123"
+  const url = "minicheck://?import=testPayload123"
   assert.equal(extractImportParam(url), "testPayload123")
 })
 
@@ -17,12 +17,12 @@ test("extractImportParam extracts import param from https link", () => {
 })
 
 test("extractImportParam extracts data param fallback", () => {
-  const url = "pocketcheck://import?data=testPayload789"
+  const url = "minicheck://import?data=testPayload789"
   assert.equal(extractImportParam(url), "testPayload789")
 })
 
 test("extractImportParam returns null when missing query param", () => {
-  assert.equal(extractImportParam("pocketcheck://(main)"), null)
+  assert.equal(extractImportParam("minicheck://(main)"), null)
   assert.equal(extractImportParam(""), null)
   assert.equal(extractImportParam(null), null)
 })
@@ -80,7 +80,7 @@ test("parseRoutineFromUrl parses valid deep link end to end", () => {
     unescape(encodeURIComponent(jsonStr)),
     "binary"
   ).toString("base64")
-  const url = `pocketcheck://?import=${encodeURIComponent(base64)}`
+  const url = `minicheck://?import=${encodeURIComponent(base64)}`
 
   const result = parseRoutineFromUrl(url)
   assert.ok(result)

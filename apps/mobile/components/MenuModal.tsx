@@ -277,7 +277,7 @@ export function MenuModal({
                 </Text>
 
                 <View style={styles.itemGroup}>
-                  {/* About PocketChecker */}
+                  {/* About MiniCheck */}
                   <TouchableOpacity
                     style={[
                       styles.menuItem,
@@ -317,7 +317,7 @@ export function MenuModal({
                           { color: colors.foreground },
                         ]}
                       >
-                        About PocketChecker
+                        About MiniCheck
                       </Text>
                       <Text
                         style={[

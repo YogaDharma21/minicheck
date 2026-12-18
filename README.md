@@ -1,13 +1,13 @@
-# PocketCheck
+# MiniCheck
 
-PocketCheck is an intelligent everyday carry (EDC) and departure checklist platform designed to ensure you never leave essential gear behind. It features real-time synchronization, destination routines, departure intelligence, weather-aware packing suggestions, and keyboard-first accessibility.
+MiniCheck is an intelligent everyday carry (EDC) and departure checklist platform designed to ensure you never leave essential gear behind. It features real-time synchronization, destination routines, departure intelligence, weather-aware packing suggestions, and keyboard-first accessibility.
 
 ## Repository Overview
 
 This repository is organized as a monorepo containing the web application, mobile app, and backend definitions:
 
 ```
-pocket-check/
+minicheck/
 ├── apps/
 │   ├── website/        # Next.js 16 web application (React 19, Tailwind CSS v4, Base UI)
 │   ├── mobile/         # Expo SDK 58 mobile application (React Native, Expo Router)

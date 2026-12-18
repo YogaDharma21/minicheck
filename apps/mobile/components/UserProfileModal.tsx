@@ -39,7 +39,7 @@ export function UserProfileModal({
     user?.firstName ||
     (user?.primaryEmailAddress?.emailAddress
       ? user.primaryEmailAddress.emailAddress.split("@")[0]
-      : "PocketChecker User");
+      : "MiniCheck User");
 
   const email = user?.primaryEmailAddress?.emailAddress || "";
   const avatarUrl = user?.imageUrl;
@@ -176,7 +176,7 @@ export function UserProfileModal({
                     size={18}
                     color={colors.destructiveForeground}
                   />
-                  <Text style={[styles.signOutBtnText, { color: colors.destructiveForeground }]}>Log Out of PocketChecker</Text>
+                  <Text style={[styles.signOutBtnText, { color: colors.destructiveForeground }]}>Log Out of MiniCheck</Text>
                 </TouchableOpacity>
               </View>
             </View>

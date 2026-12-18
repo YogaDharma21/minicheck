@@ -8,7 +8,7 @@
  * @module
  */
 
-import type * as pocketcheck from "../pocketcheck.js";
+import type * as minicheck from "../minicheck.js";
 
 import type {
   ApiFromModules,
@@ -17,7 +17,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
-  pocketcheck: typeof pocketcheck;
+  minicheck: typeof minicheck;
 }>;
 
 /**

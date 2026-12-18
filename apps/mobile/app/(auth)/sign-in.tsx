@@ -72,7 +72,7 @@ export default function SignInScreen() {
             />
           </View>
           <Text style={[styles.title, { color: colors.foreground }]}>
-            POCKET<Text style={{ color: colors.mutedForeground }}>CHECKER</Text>
+            MINI<Text style={{ color: colors.mutedForeground }}>CHECK</Text>
           </Text>
           <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
             Double-check your pockets before you step out! Never forget your

@@ -6,7 +6,7 @@ import {
   deleteItem,
   reorderItems,
   reorderRoutines,
-} from "../convex/pocketcheck.ts";
+} from "../convex/minicheck.ts";
 
 function createMockCtx(
   identity: { subject: string } | null,

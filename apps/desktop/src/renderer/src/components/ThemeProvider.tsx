@@ -11,7 +11,7 @@ interface ThemeContextType {
 
 const ThemeContext = React.createContext<ThemeContextType | undefined>(undefined);
 
-const THEME_STORAGE_KEY = "pocketcheck-theme";
+const THEME_STORAGE_KEY = "minicheck-theme";
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = React.useState<Theme>(() => {

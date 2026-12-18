@@ -45,13 +45,13 @@ export function AuthLoadingView({ failed = false, onRetry }: AuthLoadingViewProp
             CONNECTION ISSUE
           </Text>
           <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
-            Could not connect to PocketChecker authentication. Check your internet and try again.
+            Could not connect to MiniCheck authentication. Check your internet and try again.
           </Text>
         </>
       ) : (
         <>
           <Text style={[styles.loadingText, { color: colors.mutedForeground }]}>
-            LOADING POCKETCHECKER...
+            LOADING MINICHECK...
           </Text>
           <ActivityIndicator
             size="large"

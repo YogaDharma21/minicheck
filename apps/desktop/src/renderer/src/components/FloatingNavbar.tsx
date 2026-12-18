@@ -111,8 +111,8 @@ export function FloatingNavbar({
         <button
           type="button"
           onClick={onAbout}
-          title="About PocketCheck"
-          aria-label="About PocketCheck"
+          title="About MiniCheck"
+          aria-label="About MiniCheck"
           className={itemClass()}
         >
           <Info className="h-5 w-5 sm:h-4 sm:w-4" />

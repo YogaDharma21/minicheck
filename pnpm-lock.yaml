@@ -40,16 +40,16 @@ importers:
       '@clerk/themes':
         specifier: ^2.4.57
         version: 2.4.57(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      '@pocket-check/convex':
+      '@minicheck/convex':
         specifier: workspace:*
         version: link:../../packages/convex
-      '@pocket-check/presets':
+      '@minicheck/presets':
         specifier: workspace:*
         version: link:../../packages/presets
-      '@pocket-check/types':
+      '@minicheck/types':
         specifier: workspace:*
         version: link:../../packages/types
-      '@pocket-check/weather':
+      '@minicheck/weather':
         specifier: workspace:*
         version: link:../../packages/weather
       class-variance-authority:
@@ -137,16 +137,16 @@ importers:
       '@expo/vector-icons':
         specifier: ^15.0.3
         version: 15.1.1(expo-font@14.0.12(expo@54.0.38)(react-native@0.81.5(@babel/core@7.29.7)(@react-native/metro-config@0.88.0(@babel/core@7.29.7)(bufferutil@4.1.0)(utf-8-validate@6.0.6))(@types/react@19.1.17)(bufferutil@4.1.0)(react@19.1.0)(utf-8-validate@6.0.6))(react@19.1.0))(react-native@0.81.5(@babel/core@7.29.7)(@react-native/metro-config@0.88.0(@babel/core@7.29.7)(bufferutil@4.1.0)(utf-8-validate@6.0.6))(@types/react@19.1.17)(bufferutil@4.1.0)(react@19.1.0)(utf-8-validate@6.0.6))(react@19.1.0)
-      '@pocket-check/convex':
+      '@minicheck/convex':
         specifier: workspace:*
         version: link:../../packages/convex
-      '@pocket-check/presets':
+      '@minicheck/presets':
         specifier: workspace:*
         version: link:../../packages/presets
-      '@pocket-check/types':
+      '@minicheck/types':
         specifier: workspace:*
         version: link:../../packages/types
-      '@pocket-check/weather':
+      '@minicheck/weather':
         specifier: workspace:*
         version: link:../../packages/weather
       '@react-navigation/native':
@@ -252,16 +252,16 @@ importers:
       '@clerk/themes':
         specifier: ^2.4.57
         version: 2.4.57(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
-      '@pocket-check/convex':
+      '@minicheck/convex':
         specifier: workspace:*
         version: link:../../packages/convex
-      '@pocket-check/presets':
+      '@minicheck/presets':
         specifier: workspace:*
         version: link:../../packages/presets
-      '@pocket-check/types':
+      '@minicheck/types':
         specifier: workspace:*
         version: link:../../packages/types
-      '@pocket-check/weather':
+      '@minicheck/weather':
         specifier: workspace:*
         version: link:../../packages/weather
       '@vercel/analytics':
@@ -347,7 +347,7 @@ importers:
 
   packages/presets:
     dependencies:
-      '@pocket-check/types':
+      '@minicheck/types':
         specifier: workspace:*
         version: link:../types
     devDependencies:
@@ -363,7 +363,7 @@ importers:
 
   packages/weather:
     dependencies:
-      '@pocket-check/types':
+      '@minicheck/types':
         specifier: workspace:*
         version: link:../types
     devDependencies:

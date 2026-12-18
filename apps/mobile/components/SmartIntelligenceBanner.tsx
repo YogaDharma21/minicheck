@@ -2,8 +2,8 @@ import React, { useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Colors } from "../constants/theme";
-import type { Id } from "@pocket-check/convex";
-import { SMART_PRESETS } from "@pocket-check/presets";
+import type { Id } from "@minicheck/convex";
+import { SMART_PRESETS } from "@minicheck/presets";
 import { renderItemIconHelper } from "./IconPicker";
 
 export interface SmartIntelligenceBannerProps {

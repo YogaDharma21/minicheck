@@ -18,11 +18,11 @@ import {
   isWeatherCacheFresh,
   getRoundedCoordsKey,
   type WeatherCacheEntry,
-} from "@pocket-check/weather"
+} from "@minicheck/weather"
 import { Button } from "@/components/ui/button"
 
-const LOCATION_STORAGE_KEY = "pocket_check_user_location"
-const WEATHER_CACHE_KEY = "pocket_check_weather_cache_v1"
+const LOCATION_STORAGE_KEY = "minicheck_user_location"
+const WEATHER_CACHE_KEY = "minicheck_weather_cache_v1"
 
 interface WeatherAlertBannerProps {
   currentRoutineItems: Array<{ name: string; isPacked: boolean }>

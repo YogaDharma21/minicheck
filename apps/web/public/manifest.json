@@ -1,6 +1,6 @@
 {
-  "name": "PocketChecker",
-  "short_name": "PocketCheck",
+  "name": "MiniCheck",
+  "short_name": "MiniCheck",
   "description": "Double-check your pockets before you step out! Create packing lists for work, the gym, or your custom routines.",
   "start_url": "/",
   "display": "standalone",
