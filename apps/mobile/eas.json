@@ -1,0 +1,29 @@
+{
+  "cli": {
+    "version": ">= 16.0.0"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal"
+    },
+    "preview": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_CONVEX_URL": "https://adept-parakeet-945.convex.cloud",
+        "EXPO_PUBLIC_CONVEX_SITE_URL": "https://adept-parakeet-945.convex.site",
+        "EXPO_PUBLIC_CLERK_FRONTEND_API_URL": "https://evolved-starling-42.clerk.accounts.dev",
+        "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY": "pk_test_ZXZvbHZlZC1zdGFybGluZy00Mi5jbGVyay5hY2NvdW50cy5kZXYk"
+      }
+    },
+    "production": {
+      "autoIncrement": true
+    }
+  },
+  "submit": {
+    "production": {}
+  }
+}

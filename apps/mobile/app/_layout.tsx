@@ -1,7 +1,8 @@
-import React, { useEffect } from "react";
-import { View, Text, ActivityIndicator, StyleSheet, useColorScheme } from "react-native";
+import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { StyleSheet, View, useColorScheme } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { ClerkProvider, useAuth } from "@clerk/clerk-expo";
+import { ClerkProvider, useAuth, useClerk } from "@clerk/clerk-expo";
+import { resourceCache } from "@clerk/clerk-expo/resource-cache";
 import { ConvexProviderWithClerk } from "convex/react-clerk";
 import {
   Stack,
@@ -13,14 +14,53 @@ import {
   DefaultTheme,
   ThemeProvider,
 } from "@react-navigation/native";
+import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { Ionicons } from "@expo/vector-icons";
 import * as SystemUI from "expo-system-ui";
 import { tokenCache } from "../lib/clerk-token-cache";
 import { convex } from "../lib/convex";
 import { Colors } from "../constants/theme";
+import { AuthLoadingView } from "../components/auth-loading-view";
+
+void SplashScreen.preventAutoHideAsync();
 
 const publishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY!;
+
+const ClerkRetryContext = createContext<() => void>(() => {});
+
+export function useClerkRetry() {
+  return useContext(ClerkRetryContext);
+}
+
+interface ClerkWithStatus {
+  status?: string;
+  on?: (event: string, cb: (status: string) => void) => void;
+  off?: (event: string, cb: (status: string) => void) => void;
+}
+
+function ClerkErrorOverlay({ onRetry }: { onRetry: () => void }) {
+  const clerk = useClerk() as unknown as ClerkWithStatus;
+  const [failed, setFailed] = useState(clerk?.status === "error");
+
+  useEffect(() => {
+    setFailed(clerk?.status === "error");
+    const handleStatus = (status: string) => {
+      setFailed(status === "error");
+    };
+    clerk?.on?.("status", handleStatus);
+    return () => {
+      clerk?.off?.("status", handleStatus);
+    };
+  }, [clerk]);
+
+  if (!failed) return null;
+
+  return (
+    <View style={[StyleSheet.absoluteFill, { zIndex: 99 }]}>
+      <AuthLoadingView failed onRetry={onRetry} />
+    </View>
+  );
+}
 
 const NavDarkTheme = {
   ...DarkTheme,
@@ -46,7 +86,7 @@ const NavLightTheme = {
   },
 };
 
-function InitialLayout() {
+function InitialLayout({ onRetry }: { onRetry: () => void }) {
   const { isLoaded, isSignedIn } = useAuth();
   const segments = useSegments();
   const router = useRouter();
@@ -66,20 +106,7 @@ function InitialLayout() {
   }, [isLoaded, isSignedIn, segments, router]);
 
   if (!isLoaded) {
-    return (
-      <View
-        style={[
-          styles.loadingContainer,
-          { backgroundColor: colors.background },
-        ]}
-      >
-        <Ionicons name="cube" size={56} color={colors.primary} />
-        <Text style={[styles.loadingText, { color: colors.mutedForeground }]}>
-          LOADING POCKETCHECK...
-        </Text>
-        <ActivityIndicator size="large" color={colors.primary} style={{ marginTop: 16 }} />
-      </View>
-    );
+    return <AuthLoadingView onRetry={onRetry} />;
   }
 
   return (
@@ -96,37 +123,37 @@ function InitialLayout() {
 export default function RootLayout() {
   const colorScheme = useColorScheme() ?? "dark";
   const colors = Colors[colorScheme];
+  const [retryKey, setRetryKey] = useState(0);
+
+  const handleRetry = useCallback(() => {
+    setRetryKey((prev) => prev + 1);
+  }, []);
 
   useEffect(() => {
     void SystemUI.setBackgroundColorAsync(colors.background);
+    void SplashScreen.hideAsync();
   }, [colors.background]);
 
   return (
     <SafeAreaProvider style={{ backgroundColor: colors.background }}>
       <ThemeProvider value={colorScheme === "dark" ? NavDarkTheme : NavLightTheme}>
-        <ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache}>
-          <ConvexProviderWithClerk client={convex} useAuth={useAuth}>
-            <StatusBar
-              style={colorScheme === "dark" ? "light" : "dark"}
-            />
-            <InitialLayout />
-          </ConvexProviderWithClerk>
-        </ClerkProvider>
+        <ClerkRetryContext.Provider value={handleRetry}>
+          <ClerkProvider
+            key={retryKey}
+            publishableKey={publishableKey}
+            tokenCache={tokenCache}
+            __experimental_resourceCache={resourceCache}
+          >
+            <ClerkErrorOverlay onRetry={handleRetry} />
+            <ConvexProviderWithClerk client={convex} useAuth={useAuth}>
+              <StatusBar
+                style={colorScheme === "dark" ? "light" : "dark"}
+              />
+              <InitialLayout onRetry={handleRetry} />
+            </ConvexProviderWithClerk>
+          </ClerkProvider>
+        </ClerkRetryContext.Provider>
       </ThemeProvider>
     </SafeAreaProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  loadingContainer: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 12,
-  },
-  loadingText: {
-    fontSize: 14,
-    fontWeight: "900",
-    letterSpacing: 1.5,
-  },
-});
