@@ -1,26 +1,26 @@
-import type { Metadata } from "next";
-import { Inter, Geist_Mono } from "next/font/google";
-import "./globals.css";
-import { ThemeProvider } from "@/components/theme-provider";
-import { ConvexClientProvider } from "@/components/convex-client-provider";
-import { Analytics } from "@vercel/analytics/react";
-import { SpeedInsights } from "@vercel/speed-insights/next";
-import { cn } from "@/lib/utils";
+import type { Metadata } from "next"
+import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google"
+import { Analytics } from "@vercel/analytics/react"
+import { SpeedInsights } from "@vercel/speed-insights/next"
+import { ConvexClientProvider } from "@/components/convex-client-provider"
+import { cn } from "@/lib/utils"
+import "./globals.css"
 
-const inter = Inter({
+const ibmPlexSans = IBM_Plex_Sans({
   subsets: ["latin"],
-  variable: "--font-inter",
-});
+  weight: ["400", "500", "600"],
+  variable: "--font-ibm-plex-sans",
+})
 
-const fontMono = Geist_Mono({
+const ibmPlexMono = IBM_Plex_Mono({
   subsets: ["latin"],
-  variable: "--font-mono",
-});
+  weight: ["400", "500"],
+  variable: "--font-ibm-plex-mono",
+})
 
 export const metadata: Metadata = {
-  title: "MiniCheck - Double-check your pockets",
-  description:
-    "Double-check your pockets before you step out! Create packing lists for work, the gym, or your custom routines.",
+  title: "MiniCheck",
+  description: "Simple daily checklists for campus, work, and travel.",
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
@@ -32,26 +32,27 @@ export const metadata: Metadata = {
     ],
   },
   manifest: "/manifest.json",
-};
+}
 
 export default function RootLayout({
   children,
 }: Readonly<{
-  children: React.ReactNode;
+  children: React.ReactNode
 }>) {
   return (
     <html
       lang="en"
-      suppressHydrationWarning
-      className={cn("antialiased", inter.variable, fontMono.variable)}
+      className={cn(
+        "dark antialiased",
+        ibmPlexSans.variable,
+        ibmPlexMono.variable
+      )}
     >
       <body className="font-sans antialiased">
-        <ConvexClientProvider>
-          <ThemeProvider>{children}</ThemeProvider>
-        </ConvexClientProvider>
+        <ConvexClientProvider>{children}</ConvexClientProvider>
         <Analytics />
         <SpeedInsights />
       </body>
     </html>
-  );
+  )
 }
