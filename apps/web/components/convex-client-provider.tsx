@@ -21,7 +21,7 @@ const convexUrl = (process.env.NEXT_PUBLIC_CONVEX_URL ?? "").trim()
 
 export const isOnlineBackendConfigured =
   clerkPublishableKey.startsWith("pk_") &&
-  clerkPublishableKey !== "pk_test_placeholder" &&
+  !clerkPublishableKey.includes("pk_test_placeholder") &&
   convexUrl.startsWith("http") &&
   !convexUrl.includes("placeholder.convex.cloud")
 

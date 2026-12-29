@@ -1050,10 +1050,22 @@
       min-height: 44px;
     }
 
+    .dest-tabs,
+    .filters {
+      gap: 12px;
+    }
+
+    .dest-tab,
+    .filter-link {
+      min-width: 44px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
     .more-btn,
     .dest-add,
-    .dest-tab,
-    .filter-link,
     .text-link,
     .undo-act {
       min-height: 44px;

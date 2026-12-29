@@ -13,7 +13,6 @@ import { useClerk, useUser } from "@clerk/nextjs"
 import { api, type Id } from "@minicheck/convex"
 import {
   SMART_PRESETS,
-  parseMultiItemInput,
   type PresetRoutine,
 } from "@minicheck/presets"
 import { DashboardSkeleton } from "@/components/dashboard-skeleton"
@@ -47,6 +46,8 @@ interface ZenRoutine {
   name: string
   icon?: string
   order: number
+  autoResetTime?: string
+  autoResetDays?: number[]
 }
 
 interface ZenItem {
@@ -101,6 +102,13 @@ interface ZenDashboardViewProps {
     activeRoutine: ZenRoutine | null
   ) => Promise<void>
   onSignOut: () => Promise<void>
+}
+
+function parseAddInput(raw: string): string[] {
+  return raw
+    .split(/[,;\n\r]+/)
+    .map((part) => part.trim())
+    .filter(Boolean)
 }
 
 function createLocalId(prefix: string): string {
@@ -244,7 +252,7 @@ function ZenDashboardView({
     return items
   }, [items, filter])
 
-  const parsedDraft = useMemo(() => parseMultiItemInput(addDraft), [addDraft])
+  const parsedDraft = useMemo(() => parseAddInput(addDraft), [addDraft])
   const showDraftCount =
     /[,;\n\r]/.test(addDraft) && parsedDraft.length > 1
 
@@ -303,6 +311,16 @@ function ZenDashboardView({
       if (event.ctrlKey || event.metaKey || event.altKey) return
 
       const active = document.activeElement as HTMLElement | null
+      if (
+        event.key === "Escape" &&
+        !menuOpen &&
+        active === addInputRef.current
+      ) {
+        event.preventDefault()
+        active?.blur()
+        return
+      }
+
       const tag = active?.tagName ?? ""
       if (
         tag === "INPUT" ||
@@ -324,6 +342,9 @@ function ZenDashboardView({
       if (event.key === "j" || event.key === "ArrowDown") {
         if (visibleItems.length > 0) {
           event.preventDefault()
+          if (tag === "BUTTON" && active?.closest(".row")) {
+            active.blur()
+          }
           setFocusedIndex((prev) => (prev + 1) % visibleItems.length)
         }
         return
@@ -332,6 +353,9 @@ function ZenDashboardView({
       if (event.key === "k" || event.key === "ArrowUp") {
         if (visibleItems.length > 0) {
           event.preventDefault()
+          if (tag === "BUTTON" && active?.closest(".row")) {
+            active.blur()
+          }
           setFocusedIndex((prev) =>
             prev <= 0 ? visibleItems.length - 1 : prev - 1
           )
@@ -366,6 +390,7 @@ function ZenDashboardView({
   }, [
     dialog,
     focusedIndex,
+    menuOpen,
     onSelectRoutine,
     onToggleItem,
     routines,
@@ -375,9 +400,7 @@ function ZenDashboardView({
   const handleSubmitAdd = async (event: FormEvent) => {
     event.preventDefault()
     if (!activeRoutine) return
-    const names = parseMultiItemInput(addDraft)
-      .map((entry) => entry.name.trim())
-      .filter(Boolean)
+    const names = parseAddInput(addDraft)
     if (names.length === 0) return
     setAddDraft("")
     await onAddItems(activeRoutine.name, names)
@@ -450,9 +473,13 @@ function ZenDashboardView({
 
   const handleUndo = async () => {
     if (!undo || undo.items.length === 0) return
-    const toRestore = undo.items
+    const prevUndo = undo
     setUndo(null)
-    await onRestoreItems(toRestore)
+    try {
+      await onRestoreItems(prevUndo.items)
+    } catch {
+      setUndo(prevUndo)
+    }
   }
 
   const handleUncheckAllClick = async () => {
@@ -924,6 +951,8 @@ export function OnlineDashboard() {
         name: routine.name,
         icon: routine.icon,
         order: routine.order ?? index,
+        autoResetTime: routine.autoResetTime,
+        autoResetDays: routine.autoResetDays,
       })),
     [rawRoutines]
   )
@@ -1003,6 +1032,12 @@ export function OnlineDashboard() {
           id: routine.id as Id<"routines">,
           name: nextName,
           icon: routine.icon || "tag",
+          ...(routine.autoResetTime !== undefined
+            ? { autoResetTime: routine.autoResetTime }
+            : {}),
+          ...(routine.autoResetDays !== undefined
+            ? { autoResetDays: routine.autoResetDays }
+            : {}),
         })
         setSelectedRoutine(nextName)
       }}
@@ -1053,8 +1088,26 @@ export function OnlineDashboard() {
           setSelectedRoutine(result?.routineName ?? preset.name)
           return
         }
+        const snapshot = (rawItems ?? [])
+          .filter((item) => item.routine === current.name)
+          .map((item, index) => ({
+            routine: item.routine,
+            name: item.name,
+            isPacked: item.isPacked,
+            order: item.order ?? index,
+            ...(item.emoji ? { emoji: item.emoji } : {}),
+            ...(item.quantity ? { quantity: item.quantity } : {}),
+            ...(item.locationNote ? { locationNote: item.locationNote } : {}),
+          }))
         await deleteAllItems({ routine: current.name })
-        await addItemsBatch({ routine: current.name, items: cleanItems })
+        try {
+          await addItemsBatch({ routine: current.name, items: cleanItems })
+        } catch (error) {
+          if (snapshot.length > 0) {
+            await restoreItems({ items: snapshot })
+          }
+          throw error
+        }
       }}
       onAddPreset={async (preset, current) => {
         const cleanItems = preset.items.map((item) => ({ name: item.name }))
