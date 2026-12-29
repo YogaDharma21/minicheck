@@ -39,7 +39,10 @@ export function UndoToast({
   }, [onDismiss]);
 
   useEffect(() => {
-    Animated.parallel([
+    let cancelled = false;
+    let exitAnim: Animated.CompositeAnimation | null = null;
+
+    const enterAnim = Animated.parallel([
       Animated.timing(opacity, {
         toValue: 1,
         duration: motion.fast,
@@ -50,10 +53,12 @@ export function UndoToast({
         duration: motion.fast,
         useNativeDriver: true,
       }),
-    ]).start();
+    ]);
+    enterAnim.start();
 
     const timer = setTimeout(() => {
-      Animated.parallel([
+      if (cancelled) return;
+      exitAnim = Animated.parallel([
         Animated.timing(opacity, {
           toValue: 0,
           duration: motion.fast,
@@ -64,10 +69,20 @@ export function UndoToast({
           duration: motion.fast,
           useNativeDriver: true,
         }),
-      ]).start(() => onDismissRef.current());
+      ]);
+      exitAnim.start(({ finished }) => {
+        if (!cancelled && finished) {
+          onDismissRef.current();
+        }
+      });
     }, 5000);
 
-    return () => clearTimeout(timer);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      enterAnim.stop();
+      exitAnim?.stop();
+    };
   }, [opacity, translateY, message]);
 
   return (

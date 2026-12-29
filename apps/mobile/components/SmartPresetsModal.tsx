@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
     color: palette.fgMuted,
   },
   addBtn: {
-    minHeight: 36,
+    minHeight: 44,
     minWidth: 56,
     paddingHorizontal: spacing.smd,
     borderRadius: radii.control,

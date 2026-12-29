@@ -146,6 +146,11 @@ export function LocalModeProvider({ children }: { children: React.ReactNode }) {
     setState((prev) => {
       const target = prev.routines.find((r) => r._id === id);
       if (!target || target.name === newName) return prev;
+      const duplicate = prev.routines.some(
+        (r) =>
+          r._id !== id && r.name.toLowerCase() === newName.toLowerCase()
+      );
+      if (duplicate) return prev;
       const oldName = target.name;
       return {
         routines: prev.routines.map((r) =>

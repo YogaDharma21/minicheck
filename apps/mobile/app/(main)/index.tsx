@@ -70,11 +70,7 @@ function OnlineMainScreen() {
   };
 
   const handleRemoveItem = async (item: ItemData<Id<"items">>) => {
-    try {
-      await deleteItem({ id: item._id });
-    } catch (err) {
-      console.error("Failed to remove item", err);
-    }
+    await deleteItem({ id: item._id });
   };
 
   const handleAddItem = async (name: string) => {
@@ -99,25 +95,46 @@ function OnlineMainScreen() {
   };
 
   const handleCreateRoutine = async (name: string) => {
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    const existing = routines.find(
+      (r) => r.name.toLowerCase() === trimmed.toLowerCase()
+    );
+    if (existing) {
+      setSelectedRoutine(existing.name);
+      return;
+    }
     try {
-      await addRoutine({ name, icon: "tag" });
-      setSelectedRoutine(name);
+      await addRoutine({ name: trimmed, icon: "tag" });
+      setSelectedRoutine(trimmed);
     } catch (err) {
       console.error("Failed to create list", err);
     }
   };
 
   const handleRenameRoutine = async (id: Id<"routines">, newName: string) => {
-    const target = routines.find((r) => r._id === id);
-    if (!target) return;
+    const trimmed = newName.trim();
+    if (!trimmed) return;
+    const target = rawRoutines?.find((r) => r._id === id);
+    if (!target || target.name === trimmed) return;
+    const duplicate = (rawRoutines ?? []).some(
+      (r) => r._id !== id && r.name.toLowerCase() === trimmed.toLowerCase()
+    );
+    if (duplicate) return;
     try {
       await updateRoutine({
         id,
-        name: newName,
+        name: trimmed,
         icon: target.icon || "tag",
+        ...(target.autoResetTime !== undefined
+          ? { autoResetTime: target.autoResetTime }
+          : {}),
+        ...(target.autoResetDays !== undefined
+          ? { autoResetDays: target.autoResetDays }
+          : {}),
       });
       if (effectiveRoutine === target.name) {
-        setSelectedRoutine(newName);
+        setSelectedRoutine(trimmed);
       }
     } catch (err) {
       console.error("Failed to rename list", err);
@@ -151,41 +168,58 @@ function OnlineMainScreen() {
 
   const handleClearList = async () => {
     if (!effectiveRoutine) return;
-    try {
-      await deleteAllItems({ routine: effectiveRoutine });
-    } catch (err) {
-      console.error("Failed to clear list", err);
-    }
+    await deleteAllItems({ routine: effectiveRoutine });
   };
 
   const handleRestoreItems = async (backup: RestorableItem[]) => {
     if (backup.length === 0) return;
-    try {
-      await restoreItems({
-        items: backup.map((item) => ({
-          routine: item.routine,
-          name: item.name,
-          isPacked: item.isPacked,
-          ...(item.order !== undefined ? { order: item.order } : {}),
-        })),
-      });
-    } catch (err) {
-      console.error("Failed to restore items", err);
-    }
+    await restoreItems({
+      items: backup.map((item) => ({
+        routine: item.routine,
+        name: item.name,
+        isPacked: item.isPacked,
+        ...(item.order !== undefined ? { order: item.order } : {}),
+      })),
+    });
   };
 
   const handleReplacePreset = async (preset: PresetRoutine) => {
+    const snapshot = (rawItems ?? []).map((item) => ({
+      routine: item.routine,
+      name: item.name,
+      isPacked: item.isPacked,
+      ...(item.emoji !== undefined ? { emoji: item.emoji } : {}),
+      ...(item.quantity !== undefined ? { quantity: item.quantity } : {}),
+      ...(item.locationNote !== undefined
+        ? { locationNote: item.locationNote }
+        : {}),
+      ...(item.order !== undefined ? { order: item.order } : {}),
+    }));
     if (effectiveRoutine) {
       await deleteAllItems({ routine: effectiveRoutine });
     }
-    const res = await applyPreset({
-      name: preset.name,
-      icon: preset.icon,
-      items: preset.items.map((item) => ({ name: item.name })),
-      ...(effectiveRoutine ? { targetRoutine: effectiveRoutine } : {}),
-    });
-    if (res?.routineName) {
-      setSelectedRoutine(res.routineName);
+    try {
+      const res = await applyPreset({
+        name: preset.name,
+        icon: preset.icon,
+        items: preset.items.map((item) => ({ name: item.name })),
+        ...(effectiveRoutine ? { targetRoutine: effectiveRoutine } : {}),
+      });
+      if (res?.routineName) {
+        setSelectedRoutine(res.routineName);
+      }
+    } catch (err) {
+      if (snapshot.length > 0) {
+        try {
+          await restoreItems({ items: snapshot });
+        } catch (restoreErr) {
+          console.error(
+            "Failed to restore items after preset error",
+            restoreErr
+          );
+        }
+      }
+      throw err;
     }
   };
 
@@ -253,17 +287,33 @@ function LocalMainScreen() {
     .sort((a, b) => a.order - b.order);
 
   const handleCreateRoutine = (name: string) => {
-    const created = local.addRoutine(name);
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    const existing = local.routines.find(
+      (r) => r.name.toLowerCase() === trimmed.toLowerCase()
+    );
+    if (existing) {
+      setSelectedRoutine(existing.name);
+      return;
+    }
+    const created = local.addRoutine(trimmed);
     if (created) {
       setSelectedRoutine(created);
     }
   };
 
   const handleRenameRoutine = (id: string, newName: string) => {
+    const trimmed = newName.trim();
+    if (!trimmed) return;
     const target = local.routines.find((r) => r._id === id);
-    local.renameRoutine(id, newName);
-    if (target && effectiveRoutine === target.name) {
-      setSelectedRoutine(newName);
+    if (!target || target.name === trimmed) return;
+    const duplicate = local.routines.some(
+      (r) => r._id !== id && r.name.toLowerCase() === trimmed.toLowerCase()
+    );
+    if (duplicate) return;
+    local.renameRoutine(id, trimmed);
+    if (effectiveRoutine === target.name) {
+      setSelectedRoutine(trimmed);
     }
   };
 

@@ -95,7 +95,7 @@ function OnlineSignInScreen() {
         router.replace("/(main)");
       }
     } catch (err: unknown) {
-      const maybeClerk = err as { errors?: Array<{ message?: string }> };
+      const maybeClerk = err as { errors?: { message?: string }[] };
       setErrorMsg(
         maybeClerk?.errors?.[0]?.message || "Failed to sign in with Google."
       );

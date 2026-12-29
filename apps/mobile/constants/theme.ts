@@ -155,6 +155,7 @@ export const typography = {
     lineHeight: 16,
     fontWeight: "400",
     color: palette.fgSubtle,
+    fontVariant: ["tabular-nums"],
   },
   avatar: {
     fontFamily: monoFamily,
@@ -162,6 +163,7 @@ export const typography = {
     lineHeight: 14,
     fontWeight: "500",
     color: palette.fgMuted,
+    fontVariant: ["tabular-nums"],
   },
 } satisfies Record<string, TextStyle>;
 

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import {
   Image,
   Platform,
@@ -103,10 +103,17 @@ export function ZenMainView<
   const [showClearModal, setShowClearModal] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
 
+  const undoIdRef = useRef(0);
   const [undoToast, setUndoToast] = useState<{
+    id: number;
     message: string;
     items: RestorableItem[];
   } | null>(null);
+
+  const showUndoToast = (message: string, toastItems: RestorableItem[]) => {
+    undoIdRef.current += 1;
+    setUndoToast({ id: undoIdRef.current, message, items: toastItems });
+  };
 
   const activeRoutine =
     routines.find((routine) => routine.name === selectedRoutine) ??
@@ -144,7 +151,7 @@ export function ZenMainView<
     void onToggleItem(id, nextPacked);
   };
 
-  const handleRemove = (id: TItemId) => {
+  const handleRemove = async (id: TItemId) => {
     const target = items.find((item) => item._id === id);
     if (!target) return;
     const backup: RestorableItem = {
@@ -153,35 +160,49 @@ export function ZenMainView<
       isPacked: target.isPacked,
       order: target.order,
     };
-    void onRemoveItem(target);
-    setUndoToast({ message: `Removed ${target.name}`, items: [backup] });
+    try {
+      await onRemoveItem(target);
+      showUndoToast(`Removed ${target.name}`, [backup]);
+    } catch (err) {
+      console.error("Failed to remove item", err);
+    }
   };
 
   const handleDeleteRoutine = async (id: TRoutineId) => {
     if (routines.length <= 1) return;
     const deletedName = await onDeleteRoutine(id);
     if (deletedName) {
-      setUndoToast({ message: `Deleted ${deletedName}`, items: [] });
+      showUndoToast(`Deleted ${deletedName}`, []);
     }
   };
 
-  const handleConfirmClear = () => {
+  const handleConfirmClear = async () => {
     if (!activeRoutine || items.length === 0) return;
+    const routineName = activeRoutine.name;
     const backup: RestorableItem[] = items.map((item) => ({
       routine: item.routine,
       name: item.name,
       isPacked: item.isPacked,
       order: item.order,
     }));
-    void onClearList(backup);
-    setUndoToast({ message: `Cleared ${activeRoutine.name}`, items: backup });
+    try {
+      await onClearList(backup);
+      showUndoToast(`Cleared ${routineName}`, backup);
+    } catch (err) {
+      console.error("Failed to clear list", err);
+    }
   };
 
-  const handleUndo = () => {
+  const handleUndo = async () => {
     if (!undoToast || undoToast.items.length === 0) return;
-    const backup = undoToast.items;
+    const prevToast = undoToast;
     setUndoToast(null);
-    void onRestoreItems(backup);
+    try {
+      await onRestoreItems(prevToast.items);
+    } catch (err) {
+      console.error("Failed to restore items", err);
+      setUndoToast((current) => current ?? prevToast);
+    }
   };
 
   return (
@@ -285,7 +306,7 @@ export function ZenMainView<
                   key={item._id}
                   item={item}
                   onToggle={handleToggle}
-                  onRemove={handleRemove}
+                  onRemove={(id) => void handleRemove(id)}
                 />
               ))}
             </View>
@@ -348,7 +369,7 @@ export function ZenMainView<
         <ConfirmModal
           visible={showClearModal}
           onClose={() => setShowClearModal(false)}
-          onConfirm={handleConfirmClear}
+          onConfirm={() => void handleConfirmClear()}
           title="Clear list"
           message={`Remove every item from ${activeRoutine?.name ?? "this list"}.`}
           confirmText="Clear"
@@ -364,10 +385,15 @@ export function ZenMainView<
 
         {undoToast ? (
           <UndoToast
+            key={undoToast.id}
             message={undoToast.message}
             showUndo={undoToast.items.length > 0}
-            onUndo={handleUndo}
-            onDismiss={() => setUndoToast(null)}
+            onUndo={() => void handleUndo()}
+            onDismiss={() =>
+              setUndoToast((current) =>
+                current?.id === undoToast.id ? null : current
+              )
+            }
           />
         ) : null}
       </View>

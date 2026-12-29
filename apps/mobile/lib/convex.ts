@@ -7,7 +7,7 @@ export const clerkPublishableKey = rawClerkKey;
 
 export const isOnlineBackendConfigured =
   rawClerkKey.startsWith("pk_") &&
-  rawClerkKey !== "pk_test_placeholder" &&
+  !clerkPublishableKey.includes("pk_test_placeholder") &&
   rawConvexUrl.startsWith("http") &&
   !rawConvexUrl.includes("placeholder.convex.cloud");
 

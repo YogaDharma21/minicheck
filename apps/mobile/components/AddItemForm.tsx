@@ -1,8 +1,14 @@
 import React, { useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
-import { parseMultiItemInput } from "@minicheck/presets";
 import { palette, spacing, typography } from "../constants/theme";
+
+function parseAddInput(raw: string): string[] {
+  return raw
+    .split(/[,;\n\r]+/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
 
 interface AddItemFormProps {
   onAddItem: (name: string) => void;
@@ -13,13 +19,9 @@ export function AddItemForm({ onAddItem, onAddItemsBatch }: AddItemFormProps) {
   const [draft, setDraft] = useState("");
   const [focused, setFocused] = useState(false);
 
-  const parsedNames = useMemo(
-    () => parseMultiItemInput(draft).map((item) => item.name),
-    [draft]
-  );
+  const parsedNames = useMemo(() => parseAddInput(draft), [draft]);
 
-  const hasSeparator =
-    draft.includes(",") || draft.includes(";") || draft.includes("\n");
+  const hasSeparator = /[,;\n\r]/.test(draft);
   const showCount = hasSeparator && parsedNames.length > 1;
 
   const handleSubmit = () => {

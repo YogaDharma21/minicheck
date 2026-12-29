@@ -9,7 +9,7 @@ interface FilterTabsProps {
   onFilterChange: (next: FilterType) => void;
 }
 
-const FILTERS: ReadonlyArray<{ id: FilterType; label: string }> = [
+const FILTERS: readonly { id: FilterType; label: string }[] = [
   { id: "all", label: "All" },
   { id: "left", label: "Left" },
   { id: "done", label: "Done" },
