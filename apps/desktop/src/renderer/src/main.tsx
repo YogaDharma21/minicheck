@@ -1,7 +1,6 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
-import { ThemeProvider } from "./components/ThemeProvider";
 import { ConvexClientProvider } from "./components/ConvexClientProvider";
 import "./index.css";
 
@@ -12,10 +11,8 @@ if (!rootElement) {
 
 ReactDOM.createRoot(rootElement).render(
   <React.StrictMode>
-    <ThemeProvider>
-      <ConvexClientProvider>
-        <App />
-      </ConvexClientProvider>
-    </ThemeProvider>
+    <ConvexClientProvider>
+      <App />
+    </ConvexClientProvider>
   </React.StrictMode>
 );

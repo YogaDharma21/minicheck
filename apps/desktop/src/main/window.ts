@@ -144,7 +144,7 @@ export function createWindow(): BrowserWindow {
     frame: false,
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'hidden',
     trafficLightPosition: { x: 12, y: 12 },
-    backgroundColor: '#08090b', // Matches dark mode canvas to prevent launch flash
+    backgroundColor: '#14141b', // Matches dark canvas to prevent launch flash
     show: false,
     icon,
     webPreferences: {

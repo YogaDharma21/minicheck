@@ -1,4 +1,13 @@
-import { createContext, useContext, useEffect, useState, useMemo, ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useMemo,
+  useRef,
+  useCallback,
+  ReactNode,
+} from "react";
 import { ClerkProvider, useAuth } from "@clerk/clerk-react";
 import { ConvexProviderWithClerk } from "convex/react-clerk";
 import { ConvexReactClient } from "convex/react";
@@ -17,14 +26,15 @@ const convexUrl =
 
 export const isOnlineBackendConfigured = Boolean(
   clerkPublishableKey &&
-  typeof clerkPublishableKey === "string" &&
-  clerkPublishableKey.startsWith("pk_") &&
-  convexUrl &&
-  typeof convexUrl === "string" &&
-  convexUrl.startsWith("http")
+    typeof clerkPublishableKey === "string" &&
+    clerkPublishableKey.startsWith("pk_") &&
+    !clerkPublishableKey.includes("pk_test_placeholder") &&
+    convexUrl &&
+    typeof convexUrl === "string" &&
+    convexUrl.startsWith("http") &&
+    !convexUrl.includes("placeholder.convex.cloud")
 );
 
-// Offline Context for Standalone Mode
 export interface OfflineDataContextType {
   db: InMemoryConvexDB;
   userId: string;
@@ -61,18 +71,46 @@ export function OfflineDataProvider({ children }: { children: ReactNode }) {
   const userId = "local_desktop_user";
   const [routines, setRoutines] = useState<Routine[]>([]);
   const [items, setItems] = useState<Item[]>([]);
-  const [activeRoutine, setActiveRoutine] = useState<string>("Campus");
+  const [activeRoutine, setActiveRoutineState] = useState<string>("Campus");
+  const activeRoutineRef = useRef<string>(activeRoutine);
 
-  const reloadData = () => {
-    db.listRoutines(userId).then((rList) => {
+  const setActiveRoutine = useCallback((routine: string) => {
+    activeRoutineRef.current = routine;
+    setActiveRoutineState(routine);
+  }, []);
+
+  const reloadData = useCallback(() => {
+    void db.listRoutines(userId).then((rList) => {
       setRoutines(rList);
+      let nextRoutine = activeRoutineRef.current;
       if (rList.length > 0) {
-        if (!rList.some((r) => r.name.toLowerCase() === activeRoutine.toLowerCase())) {
-          setActiveRoutine(rList[0].name);
+        const match = rList.find(
+          (r) => r.name.toLowerCase() === nextRoutine.toLowerCase()
+        );
+        if (!match) {
+          nextRoutine = rList[0].name;
+          activeRoutineRef.current = nextRoutine;
+          setActiveRoutineState(nextRoutine);
+        } else if (match.name !== nextRoutine) {
+          nextRoutine = match.name;
+          activeRoutineRef.current = nextRoutine;
+          setActiveRoutineState(nextRoutine);
         }
+      } else {
+        nextRoutine = "";
+        activeRoutineRef.current = "";
+        setActiveRoutineState("");
+      }
+
+      if (nextRoutine) {
+        void db.listItems(userId, nextRoutine).then((iList) => {
+          setItems(iList);
+        });
+      } else {
+        setItems([]);
       }
     });
-  };
+  }, [db]);
 
   useEffect(() => {
     reloadData();
@@ -80,15 +118,17 @@ export function OfflineDataProvider({ children }: { children: ReactNode }) {
       reloadData();
     });
     return unsub;
-  }, []);
+  }, [db, reloadData]);
 
   useEffect(() => {
     if (activeRoutine) {
-      db.listItems(userId, activeRoutine).then((iList) => {
+      void db.listItems(userId, activeRoutine).then((iList) => {
         setItems(iList);
       });
+    } else {
+      setItems([]);
     }
-  }, [activeRoutine, routines]);
+  }, [activeRoutine, db]);
 
   return (
     <OfflineDataContext.Provider
@@ -118,7 +158,18 @@ export function ConvexClientProvider({ children }: { children: ReactNode }) {
 
   if (isOnlineBackendConfigured && convexClient) {
     return (
-      <ClerkProvider publishableKey={clerkPublishableKey} appearance={{ baseTheme: dark }}>
+      <ClerkProvider
+        publishableKey={clerkPublishableKey}
+        appearance={{
+          baseTheme: dark,
+          variables: {
+            colorBackground: "#14141b",
+            colorText: "#e8e8e2",
+            colorPrimary: "#93add4",
+            colorInputBackground: "#101016",
+          },
+        }}
+      >
         <ConvexProviderWithClerk client={convexClient} useAuth={useAuth}>
           <OfflineDataProvider>{children}</OfflineDataProvider>
         </ConvexProviderWithClerk>
@@ -126,6 +177,5 @@ export function ConvexClientProvider({ children }: { children: ReactNode }) {
     );
   }
 
-  // Standalone Offline Mode with Persistent LocalStorage & reactive DB
   return <OfflineDataProvider>{children}</OfflineDataProvider>;
 }

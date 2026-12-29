@@ -42,7 +42,7 @@ export function createTray(window: BrowserWindow): Tray {
   }
 
   tray = new Tray(icon);
-  tray.setToolTip('MiniCheck - Smart Routine Checklist');
+  tray.setToolTip('MiniCheck');
 
   const contextMenu = Menu.buildFromTemplate([
     {
