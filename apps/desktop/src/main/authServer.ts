@@ -9,12 +9,15 @@ const SUCCESS_HTML = `<!DOCTYPE html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MiniCheck - Signed In</title>
+  <title>MiniCheck Signed In</title>
   <style>
+    :root {
+      color-scheme: dark;
+    }
     body {
-      background: #000000;
-      color: #ffffff;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #14141b;
+      color: #e8e8e2;
+      font-family: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -25,57 +28,46 @@ const SUCCESS_HTML = `<!DOCTYPE html>
     }
     .card {
       text-align: center;
-      padding: 40px 32px;
-      background: #111113;
-      border-radius: 28px;
-      border: 1px solid #27272a;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
-      max-width: 380px;
+      padding: 36px 28px;
+      background: #1c1c26;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 18px 36px -18px rgba(0, 0, 0, 0.72);
+      max-width: 360px;
       width: 100%;
     }
     .icon-box {
-      width: 64px;
-      height: 64px;
-      background: #ffffff;
-      color: #000000;
-      border-radius: 20px;
+      width: 36px;
+      height: 36px;
+      background: #506384;
+      color: #f2f4f8;
+      border-radius: 6px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 20px;
-      font-size: 32px;
-      font-weight: 900;
+      margin-bottom: 18px;
+      font-size: 18px;
+      font-weight: 600;
     }
     h1 {
       margin: 0 0 8px 0;
-      font-size: 22px;
-      font-weight: 900;
-      letter-spacing: 0.5px;
+      font-size: 20px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
     }
     p {
-      color: #a1a1aa;
+      color: #a2a5b2;
       font-size: 14px;
       line-height: 1.5;
-      margin: 0 0 20px 0;
-    }
-    .badge {
-      display: inline-block;
-      padding: 6px 14px;
-      background: #18181b;
-      border: 1px solid #27272a;
-      border-radius: 9999px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #71717a;
+      margin: 0;
     }
   </style>
 </head>
 <body>
   <div class="card">
     <div class="icon-box">&#10003;</div>
-    <h1>Signed In Successfully</h1>
-    <p>You have authenticated with Google. You can now close this browser tab and return to MiniCheck.</p>
-    <div class="badge">MiniCheck Desktop</div>
+    <h1>Signed in</h1>
+    <p>You can close this tab and return to MiniCheck.</p>
   </div>
   <script>
     try {

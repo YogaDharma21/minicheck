@@ -1,5 +1,4 @@
 import { useEffect, useRef } from "react";
-import { useTheme } from "@/components/ThemeProvider";
 
 interface UseKeyboardNavigationProps {
   totalItems: number;
@@ -8,10 +7,9 @@ interface UseKeyboardNavigationProps {
   setFocusedIndex: (index: number | ((prev: number) => number)) => void;
   onToggleItem: (index: number) => void;
   onSelectRoutineIndex: (index: number) => void;
-  onResetRoutine: () => void;
   onFocusQuickAdd: () => void;
-  onOpenShortcuts?: () => void;
-  isModalOpen?: boolean;
+  onEscape?: () => void;
+  isOverlayOpen?: boolean;
 }
 
 export function useKeyboardNavigation({
@@ -21,14 +19,10 @@ export function useKeyboardNavigation({
   setFocusedIndex,
   onToggleItem,
   onSelectRoutineIndex,
-  onResetRoutine,
   onFocusQuickAdd,
-  onOpenShortcuts,
-  isModalOpen = false,
+  onEscape,
+  isOverlayOpen = false,
 }: UseKeyboardNavigationProps) {
-  const { toggleTheme } = useTheme();
-
-  // Keep latest callbacks in refs to avoid stale closures in event listeners
   const propsRef = useRef({
     totalItems,
     totalRoutines,
@@ -36,11 +30,9 @@ export function useKeyboardNavigation({
     setFocusedIndex,
     onToggleItem,
     onSelectRoutineIndex,
-    onResetRoutine,
     onFocusQuickAdd,
-    onOpenShortcuts,
-    isModalOpen,
-    toggleTheme,
+    onEscape,
+    isOverlayOpen,
   });
 
   propsRef.current = {
@@ -50,30 +42,34 @@ export function useKeyboardNavigation({
     setFocusedIndex,
     onToggleItem,
     onSelectRoutineIndex,
-    onResetRoutine,
     onFocusQuickAdd,
-    onOpenShortcuts,
-    isModalOpen,
-    toggleTheme,
+    onEscape,
+    isOverlayOpen,
   };
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      const {
-        totalItems,
-        totalRoutines,
-        focusedIndex,
-        setFocusedIndex,
-        onToggleItem,
-        onSelectRoutineIndex,
-        onResetRoutine,
-        onFocusQuickAdd,
-        isModalOpen,
-        toggleTheme,
-      } = propsRef.current;
+      const state = propsRef.current;
 
-      // Disable during open modals
-      if (isModalOpen) return;
+      if (event.key === "Escape") {
+        if (state.isOverlayOpen) {
+          event.preventDefault();
+          state.onEscape?.();
+          return;
+        }
+        const active = document.activeElement as HTMLElement | null;
+        if (
+          active &&
+          (active.tagName === "INPUT" ||
+            active.tagName === "TEXTAREA" ||
+            active.isContentEditable)
+        ) {
+          active.blur();
+        }
+        return;
+      }
+
+      if (state.isOverlayOpen) return;
 
       const target = event.target as HTMLElement | null;
       const isInput =
@@ -81,77 +77,87 @@ export function useKeyboardNavigation({
         (target.tagName === "INPUT" ||
           target.tagName === "TEXTAREA" ||
           target.tagName === "SELECT" ||
+          target.tagName === "A" ||
           target.isContentEditable);
 
-      // Shortcut: Ctrl+K or Cmd+K to focus Quick Add
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+      if (isInput) return;
+
+      if (
+        event.key === "/" &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.altKey
+      ) {
         event.preventDefault();
-        onFocusQuickAdd();
+        state.onFocusQuickAdd();
         return;
       }
 
-      // If user is inside an input, do not capture single-key hotkeys
-      if (isInput) {
-        if (event.key === "Escape") {
-          target.blur();
-        }
-        return;
-      }
-
-      // Shortcuts cheat sheet: '?'
-      if (event.key === "?" && !event.ctrlKey && !event.metaKey && !event.altKey) {
-        event.preventDefault();
-        propsRef.current.onOpenShortcuts?.();
-        return;
-      }
-
-      // Theme toggle: 'd' or 'D'
-      if (event.key.toLowerCase() === "d" && !event.ctrlKey && !event.metaKey && !event.altKey) {
-        event.preventDefault();
-        toggleTheme();
-        return;
-      }
-
-      // Reset routine: Shift+U
-      if (event.shiftKey && event.key.toUpperCase() === "U") {
-        event.preventDefault();
-        onResetRoutine();
-        return;
-      }
-
-      // Number keys 1-9 to switch routine tabs
-      const digit = parseInt(event.key, 10);
-      if (!isNaN(digit) && digit >= 1 && digit <= 9 && !event.ctrlKey && !event.metaKey) {
-        const targetIndex = digit - 1;
-        if (targetIndex < totalRoutines) {
+      if (
+        (event.key === "j" || event.key === "ArrowDown") &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.altKey
+      ) {
+        if (state.totalItems > 0) {
           event.preventDefault();
-          onSelectRoutineIndex(targetIndex);
-          setFocusedIndex(0);
+          const active = document.activeElement as HTMLElement | null;
+          if (active?.tagName === "BUTTON") {
+            active.blur();
+          }
+          state.setFocusedIndex((prev) => (prev + 1) % state.totalItems);
         }
         return;
       }
 
-      // Navigate down: 'j' or ArrowDown
-      if (event.key.toLowerCase() === "j" || event.key === "ArrowDown") {
-        event.preventDefault();
-        setFocusedIndex((prev) => (prev < totalItems - 1 ? prev + 1 : prev));
-        return;
-      }
-
-      // Navigate up: 'k' or ArrowUp
-      if (event.key.toLowerCase() === "k" || event.key === "ArrowUp") {
-        event.preventDefault();
-        setFocusedIndex((prev) => (prev > 0 ? prev - 1 : 0));
-        return;
-      }
-
-      // Spacebar to toggle focused item
-      if (event.key === " " || event.key === "Spacebar") {
-        event.preventDefault();
-        if (focusedIndex >= 0 && focusedIndex < totalItems) {
-          onToggleItem(focusedIndex);
+      if (
+        (event.key === "k" || event.key === "ArrowUp") &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.altKey
+      ) {
+        if (state.totalItems > 0) {
+          event.preventDefault();
+          const active = document.activeElement as HTMLElement | null;
+          if (active?.tagName === "BUTTON") {
+            active.blur();
+          }
+          state.setFocusedIndex((prev) =>
+            prev < 0
+              ? state.totalItems - 1
+              : (prev - 1 + state.totalItems) % state.totalItems
+          );
         }
         return;
+      }
+
+      if (
+        (event.code === "Space" || event.key === " ") &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.altKey
+      ) {
+        if (target?.tagName === "BUTTON") return;
+        if (state.totalItems > 0) {
+          event.preventDefault();
+          const idx = state.focusedIndex >= 0 ? state.focusedIndex : 0;
+          state.onToggleItem(idx);
+        }
+        return;
+      }
+
+      if (
+        /^[1-9]$/.test(event.key) &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.altKey
+      ) {
+        const idx = parseInt(event.key, 10) - 1;
+        if (idx < state.totalRoutines) {
+          event.preventDefault();
+          state.onSelectRoutineIndex(idx);
+          state.setFocusedIndex(-1);
+        }
       }
     };
 

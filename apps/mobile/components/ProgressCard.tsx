@@ -1,116 +1,106 @@
 import React from "react";
-import { View, Text, StyleSheet } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import { Colors } from "../constants/theme";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Feather } from "@expo/vector-icons";
+import {
+  palette,
+  radii,
+  spacing,
+  typography,
+} from "../constants/theme";
 
 interface ProgressCardProps {
+  title: string;
   totalItems: number;
   packedItems: number;
-  theme: "light" | "dark";
+  onOpenMenu: () => void;
 }
 
 export function ProgressCard({
+  title,
   totalItems,
   packedItems,
-  theme,
+  onOpenMenu,
 }: ProgressCardProps) {
-  const colors = Colors[theme];
-  const percentage = totalItems > 0 ? (packedItems / totalItems) * 100 : 0;
-
-  let headline = "Let's double-check before you pack!";
-  if (totalItems === 0) {
-    headline = "Your pocket list is empty. Add items below!";
-  } else if (packedItems === totalItems) {
-    headline = "Excellent! You are 100% prepared to leave!";
-  } else if (percentage >= 50) {
-    headline = "Looking good! Keep grabbing those items!";
-  }
+  const ratio = totalItems > 0 ? Math.min(1, packedItems / totalItems) : 0;
 
   return (
-    <View
-      style={[
-        styles.card,
-        { backgroundColor: colors.card, borderColor: colors.border },
-      ]}
-    >
-      <View style={styles.content}>
-        <View style={styles.iconContainer}>
-          <Ionicons
-            name="shield-checkmark"
-            size={36}
-            color={colors.primary}
-          />
-        </View>
-        <View style={styles.textContainer}>
-          <Text style={[styles.headline, { color: colors.foreground }]}>
-            {headline}
-          </Text>
+    <View style={styles.container}>
+      <View style={styles.anchorRow}>
+        <Text style={[typography.anchorTitle, styles.title]} numberOfLines={1}>
+          {title || "MiniCheck"}
+        </Text>
 
-          {/* Custom Progress Bar */}
-          <View
-            style={[
-              styles.progressBarTrack,
-              { backgroundColor: colors.muted },
+        <View style={styles.meta}>
+          <Text style={typography.ratio}>
+            {packedItems} / {totalItems}
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="List options"
+            onPress={onOpenMenu}
+            style={({ pressed }) => [
+              styles.moreBtn,
+              pressed && styles.moreBtnPressed,
             ]}
           >
-            <View
-              style={[
-                styles.progressBarFill,
-                {
-                  backgroundColor: colors.primary,
-                  width: `${percentage}%`,
-                },
-              ]}
-            />
-          </View>
-
-          <Text style={[styles.progressText, { color: colors.mutedForeground }]}>
-            {packedItems} of {totalItems} items safely pocketed
-          </Text>
+            <Feather name="more-horizontal" size={18} color={palette.fgSubtle} />
+          </Pressable>
         </View>
+      </View>
+
+      <View style={styles.hairline} accessibilityElementsHidden>
+        <View style={[styles.hairlineFill, { width: `${ratio * 100}%` }]} />
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    borderRadius: 24,
-    borderWidth: 1,
-    padding: 18,
-    marginVertical: 8,
+  container: {
+    marginBottom: spacing.smd,
   },
-  content: {
+  anchorRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 14,
+    justifyContent: "space-between",
+    gap: spacing.md,
+    marginBottom: spacing.smd,
   },
-  iconContainer: {
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  textContainer: {
+  title: {
     flex: 1,
+    minWidth: 0,
   },
-  headline: {
-    fontSize: 16,
-    fontWeight: "900",
-    marginBottom: 10,
-    lineHeight: 22,
+  meta: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs,
+    flexShrink: 0,
   },
-  progressBarTrack: {
-    height: 10,
-    borderRadius: 5,
+  moreBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: radii.control,
+    borderCurve: "continuous",
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: -spacing.smd,
+  },
+  moreBtnPressed: {
+    backgroundColor: palette.surface,
+    transform: [{ scale: 0.98 }],
+  },
+  hairline: {
+    width: "100%",
+    height: 2,
+    backgroundColor: palette.surface,
+    borderRadius: radii.micro,
+    borderCurve: "continuous",
     overflow: "hidden",
-    marginBottom: 8,
   },
-  progressBarFill: {
+  hairlineFill: {
     height: "100%",
-    borderRadius: 5,
-  },
-  progressText: {
-    fontSize: 12,
-    fontWeight: "700",
-    fontVariant: ["tabular-nums"],
+    backgroundColor: palette.signal,
+    borderRadius: radii.micro,
+    borderCurve: "continuous",
   },
 });

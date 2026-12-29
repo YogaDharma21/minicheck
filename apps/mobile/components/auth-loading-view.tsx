@@ -1,23 +1,25 @@
 import React, { useEffect, useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import {
-  ActivityIndicator,
-  Image,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-  useColorScheme,
-} from "react-native";
-import { Colors } from "../constants/theme";
+  palette,
+  radii,
+  spacing,
+  typography,
+} from "../constants/theme";
+import { BrandMark } from "./BrandMark";
 
 interface AuthLoadingViewProps {
   failed?: boolean;
   onRetry?: () => void;
 }
 
-export function AuthLoadingView({ failed = false, onRetry }: AuthLoadingViewProps) {
-  const colorScheme = useColorScheme() ?? "dark";
-  const colors = Colors[colorScheme];
+const SKELETON_WIDTHS = [140, 184, 112, 160, 128] as const;
+
+export function AuthLoadingView({
+  failed = false,
+  onRetry,
+}: AuthLoadingViewProps) {
   const [timedOut, setTimedOut] = useState(false);
 
   useEffect(() => {
@@ -29,105 +31,162 @@ export function AuthLoadingView({ failed = false, onRetry }: AuthLoadingViewProp
   const showRetry = (failed || timedOut) && Boolean(onRetry);
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <Image
-        source={
-          colorScheme === "light"
-            ? require("../assets/images/splash-icon.png")
-            : require("../assets/images/splash-icon-dark.png")
-        }
-        style={styles.logo}
-        resizeMode="contain"
-      />
-      {failed ? (
-        <>
-          <Text style={[styles.title, { color: colors.foreground }]}>
-            CONNECTION ISSUE
-          </Text>
-          <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
-            Could not connect to MiniCheck authentication. Check your internet and try again.
-          </Text>
-        </>
-      ) : (
-        <>
-          <Text style={[styles.loadingText, { color: colors.mutedForeground }]}>
-            LOADING MINICHECK...
-          </Text>
-          <ActivityIndicator
-            size="large"
-            color={colors.primary}
-            style={{ marginTop: 12 }}
-          />
-          {timedOut ? (
-            <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
-              Taking longer than expected. Check your connection or retry.
-            </Text>
+    <SafeAreaView
+      style={styles.safeArea}
+      edges={["top", "bottom", "left", "right"]}
+    >
+      <View style={styles.container}>
+        <View style={styles.header}>
+          <View style={styles.brand}>
+            <BrandMark size="sm" />
+            <Text style={typography.brand}>MiniCheck</Text>
+          </View>
+        </View>
+
+        <View style={styles.content} accessibilityLabel="Loading">
+          <View style={styles.tabs}>
+            <View style={[styles.skelBar, { width: 52 }]} />
+            <View style={[styles.skelBar, { width: 38 }]} />
+            <View style={[styles.skelBar, { width: 44 }]} />
+          </View>
+
+          <View style={styles.anchorRow}>
+            <View style={[styles.skelBar, { width: 128, height: 26 }]} />
+            <View style={[styles.skelBar, { width: 42 }]} />
+          </View>
+
+          <View style={styles.hairline} />
+
+          <View>
+            {SKELETON_WIDTHS.map((width) => (
+              <View key={width} style={styles.skelRow}>
+                <View style={styles.skelSq} />
+                <View style={[styles.skelBar, { width }]} />
+              </View>
+            ))}
+          </View>
+
+          {showRetry ? (
+            <View style={styles.retryBlock}>
+              <Text style={styles.retryNote}>
+                {failed
+                  ? "Could not connect to authentication."
+                  : "Taking longer than expected."}
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  setTimedOut(false);
+                  onRetry?.();
+                }}
+                style={({ pressed }) => [
+                  styles.retryButton,
+                  pressed && styles.retryButtonPressed,
+                ]}
+              >
+                <Text style={typography.control}>Retry</Text>
+              </Pressable>
+            </View>
           ) : null}
-        </>
-      )}
-      {showRetry ? (
-        <TouchableOpacity
-          onPress={() => {
-            setTimedOut(false);
-            onRetry?.();
-          }}
-          style={[
-            styles.retryButton,
-            {
-              backgroundColor: colors.card,
-              borderColor: colors.border,
-            },
-          ]}
-          activeOpacity={0.85}
-        >
-          <Text style={[styles.retryText, { color: colors.foreground }]}>
-            Retry
-          </Text>
-        </TouchableOpacity>
-      ) : null}
-    </View>
+        </View>
+      </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: palette.canvas,
+  },
   container: {
     flex: 1,
+    width: "100%",
+    maxWidth: 560,
+    alignSelf: "center",
+    backgroundColor: palette.canvas,
+  },
+  header: {
+    height: 52,
+    paddingHorizontal: spacing.mdl,
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-    padding: 24,
-    gap: 12,
+    justifyContent: "space-between",
   },
-  logo: {
-    width: 64,
-    height: 64,
-    marginBottom: 4,
+  brand: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
   },
-  loadingText: {
-    fontSize: 13,
-    fontWeight: "900",
-    letterSpacing: 1.5,
+  content: {
+    flex: 1,
+    paddingHorizontal: spacing.mdl,
+    paddingTop: spacing.mdl,
   },
-  title: {
-    fontSize: 15,
-    fontWeight: "800",
-    letterSpacing: 1.2,
+  tabs: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.mdl,
+    marginBottom: spacing.xl,
+    height: 32,
   },
-  subtitle: {
-    fontSize: 13,
-    textAlign: "center",
-    lineHeight: 19,
-    maxWidth: 300,
-    marginTop: 4,
+  anchorRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: spacing.smd + 2,
+  },
+  hairline: {
+    width: "100%",
+    height: 2,
+    backgroundColor: palette.surface,
+    borderRadius: radii.micro,
+    borderCurve: "continuous",
+    marginBottom: spacing.smd,
+  },
+  skelBar: {
+    height: 12,
+    borderRadius: radii.micro,
+    borderCurve: "continuous",
+    backgroundColor: palette.card,
+  },
+  skelRow: {
+    minHeight: 52,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: palette.borderSubtle,
+  },
+  skelSq: {
+    width: 18,
+    height: 18,
+    borderRadius: radii.check,
+    borderCurve: "continuous",
+    backgroundColor: palette.card,
+  },
+  retryBlock: {
+    marginTop: spacing.lg,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: spacing.smd,
+  },
+  retryNote: {
+    ...typography.bodyMuted,
+    flex: 1,
   },
   retryButton: {
-    marginTop: 12,
-    paddingHorizontal: 24,
-    paddingVertical: 11,
-    borderRadius: 10,
-    borderWidth: 1,
+    minHeight: 44,
+    paddingHorizontal: spacing.md,
+    borderRadius: radii.control,
+    borderCurve: "continuous",
+    backgroundColor: palette.surface,
+    alignItems: "center",
+    justifyContent: "center",
   },
-  retryText: {
-    fontSize: 14,
-    fontWeight: "600",
+  retryButtonPressed: {
+    backgroundColor: palette.active,
+    transform: [{ scale: 0.98 }],
   },
 });

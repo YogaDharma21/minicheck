@@ -1,27 +1,54 @@
-import React from "react";
+import React, { useState } from "react";
 import {
-  View,
-  Text,
-  StyleSheet,
-  Modal,
-  TouchableOpacity,
-  TouchableWithoutFeedback,
   Image,
+  Modal,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
 } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import { Colors } from "../constants/theme";
+import { Feather } from "@expo/vector-icons";
+import {
+  palette,
+  radii,
+  shadows,
+  spacing,
+  typography,
+} from "../constants/theme";
+
+export interface ProfileUser {
+  fullName?: string | null;
+  firstName?: string | null;
+  primaryEmailAddress?: { emailAddress: string } | null;
+  imageUrl?: string | null;
+}
+
+export function getProfileDisplayName(
+  user: ProfileUser | null | undefined
+): string {
+  if (user?.fullName) return user.fullName;
+  if (user?.firstName) return user.firstName;
+  const email = user?.primaryEmailAddress?.emailAddress;
+  if (email) return email.split("@")[0];
+  return "MiniCheck User";
+}
+
+export function getProfileInitials(
+  user: ProfileUser | null | undefined
+): string {
+  const source = getProfileDisplayName(user).trim();
+  const parts = source.split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  }
+  return source.slice(0, 2).toUpperCase() || "MC";
+}
 
 export interface UserProfileModalProps {
   visible: boolean;
   onClose: () => void;
-  user: {
-    fullName?: string | null;
-    firstName?: string | null;
-    primaryEmailAddress?: { emailAddress: string } | null;
-    imageUrl?: string | null;
-  } | null | undefined;
+  user: ProfileUser | null | undefined;
   onSignOut: () => void;
-  theme: "light" | "dark";
 }
 
 export function UserProfileModal({
@@ -29,27 +56,13 @@ export function UserProfileModal({
   onClose,
   user,
   onSignOut,
-  theme,
 }: UserProfileModalProps) {
-  const colors = Colors[theme];
-  const [avatarError, setAvatarError] = React.useState(false);
+  const [avatarError, setAvatarError] = useState(false);
 
-  const displayName =
-    user?.fullName ||
-    user?.firstName ||
-    (user?.primaryEmailAddress?.emailAddress
-      ? user.primaryEmailAddress.emailAddress.split("@")[0]
-      : "MiniCheck User");
-
-  const email = user?.primaryEmailAddress?.emailAddress || "";
+  const displayName = getProfileDisplayName(user);
+  const email = user?.primaryEmailAddress?.emailAddress ?? "";
+  const initials = getProfileInitials(user);
   const avatarUrl = user?.imageUrl;
-
-  const initials = displayName
-    .split(" ")
-    .map((n) => n[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
 
   return (
     <Modal
@@ -58,232 +71,192 @@ export function UserProfileModal({
       animationType="fade"
       onRequestClose={onClose}
     >
-      <TouchableWithoutFeedback onPress={onClose}>
-        <View style={styles.overlay}>
-          <TouchableWithoutFeedback>
-            <View
-              style={[
-                styles.modalContent,
-                { backgroundColor: colors.card, borderColor: colors.border },
+      <Pressable style={styles.backdrop} onPress={onClose}>
+        <Pressable style={styles.dialog} onPress={() => {}}>
+          <View style={styles.head}>
+            <Text style={typography.dialogTitle}>Profile</Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Close"
+              onPress={onClose}
+              style={({ pressed }) => [
+                styles.closeBtn,
+                pressed && styles.closeBtnPressed,
               ]}
             >
-              {/* Header */}
-              <View style={styles.header}>
-                <View style={styles.headerLeft}>
-                  <Ionicons
-                    name="person-circle-outline"
-                    size={22}
-                    color={colors.primary}
-                  />
-                  <Text style={[styles.title, { color: colors.foreground }]}>
-                    Account Profile
-                  </Text>
+              <Feather name="x" size={16} color={palette.fgSubtle} />
+            </Pressable>
+          </View>
+
+          <View style={styles.body}>
+            <View style={styles.profileWell}>
+              {avatarUrl && !avatarError ? (
+                <Image
+                  source={{ uri: avatarUrl }}
+                  style={styles.avatar}
+                  onError={() => setAvatarError(true)}
+                />
+              ) : (
+                <View style={styles.avatarFallback}>
+                  <Text style={typography.avatar}>{initials}</Text>
                 </View>
-                <TouchableOpacity onPress={onClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-                  <Ionicons
-                    name="close"
-                    size={22}
-                    color={colors.mutedForeground}
-                  />
-                </TouchableOpacity>
-              </View>
+              )}
 
-              {/* User Info Card */}
-              <View
-                style={[
-                  styles.profileCard,
-                  {
-                    backgroundColor: colors.background,
-                    borderColor: colors.border,
-                  },
-                ]}
-              >
-                {avatarUrl && !avatarError ? (
-                  <Image
-                    source={{ uri: avatarUrl }}
-                    style={styles.avatarLarge}
-                    onError={() => setAvatarError(true)}
-                  />
-                ) : (
-                  <View
-                    style={[
-                      styles.avatarFallbackLarge,
-                      { backgroundColor: colors.primary },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.avatarInitials,
-                        { color: colors.primaryForeground },
-                      ]}
-                    >
-                      {initials || "U"}
-                    </Text>
-                  </View>
-                )}
-
-                <View style={styles.userInfoCol}>
-                  <Text
-                    style={[styles.userName, { color: colors.foreground }]}
-                    numberOfLines={1}
-                  >
-                    {displayName}
+              <View style={styles.info}>
+                <Text style={styles.name} numberOfLines={1}>
+                  {displayName}
+                </Text>
+                {email ? (
+                  <Text style={typography.monoEmail} numberOfLines={1}>
+                    {email}
                   </Text>
-                  {email ? (
-                    <Text
-                      style={[styles.userEmail, { color: colors.mutedForeground }]}
-                      numberOfLines={1}
-                    >
-                      {email}
-                    </Text>
-                  ) : null}
-                  <View
-                    style={[
-                      styles.statusBadge,
-                      {
-                        backgroundColor: colors.muted,
-                        borderColor: colors.border,
-                      },
-                    ]}
-                  >
-                    <Ionicons
-                      name="shield-checkmark"
-                      size={12}
-                      color={colors.foreground}
-                    />
-                    <Text style={[styles.statusBadgeText, { color: colors.foreground }]}>Signed In</Text>
-                  </View>
-                </View>
-              </View>
-
-              {/* Actions */}
-              <View style={styles.actionSection}>
-                <TouchableOpacity
-                  style={[
-                    styles.signOutBtn,
-                    {
-                      backgroundColor: colors.destructive,
-                    },
-                  ]}
-                  onPress={() => {
-                    onClose();
-                    onSignOut();
-                  }}
-                  activeOpacity={0.8}
-                >
-                  <Ionicons
-                    name="log-out-outline"
-                    size={18}
-                    color={colors.destructiveForeground}
-                  />
-                  <Text style={[styles.signOutBtnText, { color: colors.destructiveForeground }]}>Log Out of MiniCheck</Text>
-                </TouchableOpacity>
+                ) : null}
               </View>
             </View>
-          </TouchableWithoutFeedback>
-        </View>
-      </TouchableWithoutFeedback>
+          </View>
+
+          <View style={styles.foot}>
+            <Pressable
+              accessibilityRole="button"
+              onPress={onClose}
+              style={({ pressed }) => [
+                styles.closeLink,
+                pressed && styles.pressed,
+              ]}
+            >
+              <Text style={styles.closeLinkText}>Close</Text>
+            </Pressable>
+
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                onClose();
+                onSignOut();
+              }}
+              style={({ pressed }) => [
+                styles.signOutBtn,
+                pressed && styles.signOutBtnPressed,
+              ]}
+            >
+              <Text style={typography.control}>Sign out</Text>
+            </Pressable>
+          </View>
+        </Pressable>
+      </Pressable>
     </Modal>
   );
 }
 
-export default UserProfileModal;
-
 const styles = StyleSheet.create({
-  overlay: {
+  backdrop: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.6)",
+    backgroundColor: palette.backdrop,
     justifyContent: "center",
-    padding: 20,
+    alignItems: "center",
+    padding: spacing.md,
   },
-  modalContent: {
-    borderRadius: 24,
+  dialog: {
+    width: "100%",
+    maxWidth: 420,
+    backgroundColor: palette.card,
     borderWidth: 1,
-    padding: 20,
-    gap: 16,
+    borderColor: palette.border,
+    borderRadius: radii.overlay,
+    borderCurve: "continuous",
+    boxShadow: shadows.overlay,
+    overflow: "hidden",
   },
-  header: {
+  head: {
+    paddingTop: spacing.md,
+    paddingBottom: spacing.sm,
+    paddingLeft: spacing.mdl,
+    paddingRight: spacing.sm,
     flexDirection: "row",
+    alignItems: "center",
     justifyContent: "space-between",
-    alignItems: "center",
   },
-  headerLeft: {
+  closeBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: radii.control,
+    borderCurve: "continuous",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  closeBtnPressed: {
+    backgroundColor: palette.surface,
+    transform: [{ scale: 0.98 }],
+  },
+  body: {
+    paddingHorizontal: spacing.mdl,
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.md,
+  },
+  profileWell: {
+    backgroundColor: palette.well,
+    borderRadius: radii.control,
+    borderCurve: "continuous",
+    padding: 14,
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
-  },
-  title: {
-    fontSize: 18,
-    fontWeight: "900",
-  },
-  profileCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    padding: 16,
-    borderRadius: 16,
-    borderWidth: 1,
     gap: 14,
   },
-  avatarLarge: {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
-    borderWidth: 2,
-    borderColor: "rgba(120,120,120,0.3)",
+  avatar: {
+    width: 40,
+    height: 40,
+    borderRadius: radii.full,
   },
-  avatarFallbackLarge: {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
+  avatarFallback: {
+    width: 40,
+    height: 40,
+    borderRadius: radii.full,
+    backgroundColor: palette.card,
     alignItems: "center",
     justifyContent: "center",
+    flexShrink: 0,
   },
-  avatarInitials: {
-    fontSize: 18,
-    fontWeight: "900",
-  },
-  userInfoCol: {
+  info: {
     flex: 1,
-    gap: 3,
+    minWidth: 0,
+    gap: 2,
   },
-  userName: {
-    fontSize: 16,
-    fontWeight: "800",
-  },
-  userEmail: {
-    fontSize: 12,
+  name: {
+    ...typography.bodyMuted,
+    color: palette.fg,
     fontWeight: "500",
   },
-  statusBadge: {
+  foot: {
+    paddingHorizontal: spacing.mdl,
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.md + 2,
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
-    alignSelf: "flex-start",
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 6,
-    borderWidth: 1,
-    marginTop: 4,
+    justifyContent: "space-between",
+    gap: spacing.smd,
   },
-  statusBadgeText: {
-    fontSize: 10,
-    fontWeight: "800",
+  closeLink: {
+    minHeight: 44,
+    justifyContent: "center",
+    paddingRight: spacing.sm,
   },
-  actionSection: {
-    marginTop: 4,
+  closeLinkText: {
+    ...typography.control,
+    color: palette.fgMuted,
   },
   signOutBtn: {
-    height: 44,
-    borderRadius: 12,
-    flexDirection: "row",
+    minHeight: 44,
+    paddingHorizontal: spacing.md,
+    borderRadius: radii.control,
+    borderCurve: "continuous",
+    backgroundColor: palette.surface,
     alignItems: "center",
     justifyContent: "center",
-    gap: 8,
   },
-  signOutBtnText: {
-    color: "#ffffff",
-    fontSize: 13,
-    fontWeight: "900",
-    letterSpacing: 0.5,
+  signOutBtnPressed: {
+    backgroundColor: palette.active,
+    transform: [{ scale: 0.98 }],
+  },
+  pressed: {
+    opacity: 0.72,
   },
 });

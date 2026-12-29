@@ -1,29 +1,81 @@
-import React, { useState, useCallback } from "react";
+import React, { useCallback, useState } from "react";
 import {
-  View,
-  Text,
-  Image,
-  TouchableOpacity,
-  StyleSheet,
-  useColorScheme,
   ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useOAuth } from "@clerk/clerk-expo";
 import { useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import * as AuthSession from "expo-auth-session";
-import { Ionicons } from "@expo/vector-icons";
-import { Colors } from "../../constants/theme";
+import {
+  palette,
+  radii,
+  spacing,
+  typography,
+} from "../../constants/theme";
+import { BrandMark } from "../../components/BrandMark";
+import { convex, isOnlineBackendConfigured } from "../../lib/convex";
+import { useLocalMode } from "../../lib/local-mode";
 
-// Warm up android browser session
 WebBrowser.maybeCompleteAuthSession();
 
-export default function SignInScreen() {
-  const colorScheme = useColorScheme() ?? "dark";
-  const colors = Colors[colorScheme];
-  const router = useRouter();
+interface SignInViewProps {
+  loading: boolean;
+  errorMsg: string;
+  onContinue: () => void;
+}
 
+function SignInView({ loading, errorMsg, onContinue }: SignInViewProps) {
+  return (
+    <SafeAreaView
+      style={styles.safeArea}
+      edges={["top", "bottom", "left", "right"]}
+    >
+      <View style={styles.container}>
+        <View style={styles.header}>
+          <View style={styles.brand}>
+            <BrandMark size="sm" />
+            <Text style={typography.brand}>MiniCheck</Text>
+          </View>
+        </View>
+
+        <View style={styles.center}>
+          <BrandMark size="lg" />
+          <Text style={typography.authTitle}>MiniCheck</Text>
+          <Text style={styles.tagline}>
+            Check what matters before you leave.
+          </Text>
+
+          {errorMsg ? <Text style={styles.errorText}>{errorMsg}</Text> : null}
+
+          <Pressable
+            accessibilityRole="button"
+            disabled={loading}
+            onPress={onContinue}
+            style={({ pressed }) => [
+              styles.cta,
+              loading && styles.ctaDisabled,
+              pressed && !loading && styles.ctaPressed,
+            ]}
+          >
+            {loading ? (
+              <ActivityIndicator size="small" color={palette.signalFg} />
+            ) : (
+              <Text style={styles.ctaText}>Continue with Google</Text>
+            )}
+          </Pressable>
+        </View>
+      </View>
+    </SafeAreaView>
+  );
+}
+
+function OnlineSignInScreen() {
+  const router = useRouter();
   const { startOAuthFlow } = useOAuth({ strategy: "oauth_google" });
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
@@ -38,182 +90,110 @@ export default function SignInScreen() {
       const { createdSessionId, setActive } = await startOAuthFlow({
         redirectUrl,
       });
-
       if (createdSessionId && setActive) {
         await setActive({ session: createdSessionId });
         router.replace("/(main)");
       }
-    } catch (err: any) {
-      console.error("OAuth error", err);
-      setErrorMsg(err?.errors?.[0]?.message || "Failed to sign in with Google");
+    } catch (err: unknown) {
+      const maybeClerk = err as { errors?: { message?: string }[] };
+      setErrorMsg(
+        maybeClerk?.errors?.[0]?.message || "Failed to sign in with Google."
+      );
     } finally {
       setLoading(false);
     }
   }, [startOAuthFlow, router]);
 
   return (
-    <SafeAreaView
-      style={[styles.safeArea, { backgroundColor: colors.background }]}
-      edges={["top", "bottom", "left", "right"]}
-    >
-      <View style={[styles.centerContainer, { backgroundColor: colors.background }]}>
-        {/* Branding Section */}
-        <View style={styles.logoSection}>
-          <View
-            style={[
-              styles.iconBox,
-              { backgroundColor: colors.card, borderColor: colors.border },
-            ]}
-          >
-            <Image
-              source={require("../../assets/images/icon.png")}
-              style={styles.logoImage}
-              resizeMode="contain"
-            />
-          </View>
-          <Text style={[styles.title, { color: colors.foreground }]}>
-            MINI<Text style={{ color: colors.mutedForeground }}>CHECK</Text>
-          </Text>
-          <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
-            Double-check your pockets before you step out! Never forget your
-            keys, wallet, or phone again.
-          </Text>
-        </View>
-
-        {/* Auth Section */}
-        <View style={styles.authSection}>
-          {errorMsg ? (
-            <View
-              style={[
-                styles.errorBox,
-                { backgroundColor: colors.card, borderColor: colors.border },
-              ]}
-            >
-              <Ionicons name="alert-circle" size={18} color={colors.foreground} />
-              <Text style={[styles.errorText, { color: colors.foreground }]}>
-                {errorMsg}
-              </Text>
-            </View>
-          ) : null}
-
-          <TouchableOpacity
-            style={[
-              styles.googleBtn,
-              {
-                backgroundColor: colors.primary,
-                borderColor: colors.border,
-              },
-            ]}
-            onPress={handleGoogleAuth}
-            disabled={loading}
-            activeOpacity={0.85}
-          >
-            {loading ? (
-              <ActivityIndicator color={colors.primaryForeground} size="small" />
-            ) : (
-              <>
-                <Ionicons
-                  name="logo-google"
-                  size={20}
-                  color={colors.primaryForeground}
-                />
-                <Text
-                  style={[
-                    styles.googleBtnText,
-                    { color: colors.primaryForeground },
-                  ]}
-                >
-                  CONTINUE WITH GOOGLE
-                </Text>
-              </>
-            )}
-          </TouchableOpacity>
-        </View>
-      </View>
-    </SafeAreaView>
+    <SignInView
+      loading={loading}
+      errorMsg={errorMsg}
+      onContinue={() => void handleGoogleAuth()}
+    />
   );
+}
+
+function LocalSignInScreen() {
+  const router = useRouter();
+  const { signIn } = useLocalMode();
+
+  const handleEnter = useCallback(() => {
+    signIn();
+    router.replace("/(main)");
+  }, [signIn, router]);
+
+  return <SignInView loading={false} errorMsg="" onContinue={handleEnter} />;
+}
+
+export default function SignInScreen() {
+  if (isOnlineBackendConfigured && convex) {
+    return <OnlineSignInScreen />;
+  }
+  return <LocalSignInScreen />;
 }
 
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
+    backgroundColor: palette.canvas,
   },
-  centerContainer: {
+  container: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    paddingHorizontal: 24,
-    maxWidth: 420,
     width: "100%",
+    maxWidth: 560,
     alignSelf: "center",
+    backgroundColor: palette.canvas,
   },
-  logoSection: {
-    alignItems: "center",
-    marginBottom: 28,
-    width: "100%",
-  },
-  iconBox: {
-    width: 96,
-    height: 96,
-    borderRadius: 24,
-    borderWidth: 1,
-    overflow: "hidden",
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 20,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 8,
-    elevation: 4,
-  },
-  logoImage: {
-    width: "100%",
-    height: "100%",
-  },
-  title: {
-    fontSize: 32,
-    fontWeight: "900",
-    letterSpacing: 1.5,
-    marginBottom: 10,
-  },
-  subtitle: {
-    fontSize: 14,
-    fontWeight: "600",
-    textAlign: "center",
-    lineHeight: 22,
-    paddingHorizontal: 12,
-  },
-  authSection: {
-    width: "100%",
-    gap: 12,
-  },
-  errorBox: {
+  header: {
+    height: 52,
+    paddingHorizontal: spacing.mdl,
     flexDirection: "row",
     alignItems: "center",
-    borderWidth: 1,
-    padding: 14,
-    borderRadius: 16,
-    gap: 10,
+  },
+  brand: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+  },
+  center: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.xxl + spacing.md,
+    gap: 18,
+  },
+  tagline: {
+    ...typography.bodyMuted,
+    textAlign: "center",
+    maxWidth: 280,
   },
   errorText: {
-    fontSize: 13,
-    fontWeight: "700",
-    flex: 1,
+    ...typography.control,
+    color: palette.err,
+    textAlign: "center",
+    maxWidth: 300,
   },
-  googleBtn: {
-    height: 56,
-    borderRadius: 18,
-    borderWidth: 1,
-    flexDirection: "row",
+  cta: {
+    minHeight: 44,
+    paddingHorizontal: spacing.mdl,
+    borderRadius: radii.control,
+    borderCurve: "continuous",
+    backgroundColor: palette.signal,
     alignItems: "center",
     justifyContent: "center",
-    gap: 12,
-    width: "100%",
+    minWidth: 196,
   },
-  googleBtnText: {
-    fontSize: 14,
-    fontWeight: "900",
-    letterSpacing: 1,
+  ctaPressed: {
+    opacity: 0.88,
+    transform: [{ scale: 0.98 }],
+  },
+  ctaDisabled: {
+    opacity: 0.5,
+  },
+  ctaText: {
+    ...typography.control,
+    color: palette.signalFg,
+    fontWeight: "600",
   },
 });

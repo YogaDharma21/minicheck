@@ -1,229 +1,139 @@
 import React from "react";
-import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import { Colors } from "../constants/theme";
-import { renderItemIconHelper } from "./IconPicker";
-import type { Id } from "@minicheck/convex";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Feather } from "@expo/vector-icons";
+import {
+  palette,
+  radii,
+  spacing,
+  typography,
+} from "../constants/theme";
 
-export interface ItemData {
-  _id: Id<"items">;
+export interface ItemData<TId extends string = string> {
+  _id: TId;
   routine: string;
   name: string;
   isPacked: boolean;
-  emoji?: string;
-  quantity?: number;
-  locationNote?: string;
   order?: number;
 }
 
-interface ChecklistItemProps {
-  item: ItemData;
-  onToggle: (id: Id<"items">, currentPacked: boolean) => void;
-  onOpenSettings: (item: ItemData) => void;
-  theme: "light" | "dark";
+interface ChecklistItemProps<TId extends string = string> {
+  item: ItemData<TId>;
+  onToggle: (id: TId, currentPacked: boolean) => void;
+  onRemove: (id: TId) => void;
 }
 
-export function ChecklistItem({
+export function ChecklistItem<TId extends string = string>({
   item,
   onToggle,
-  onOpenSettings,
-  theme,
-}: ChecklistItemProps) {
-  const colors = Colors[theme];
-
+  onRemove,
+}: ChecklistItemProps<TId>) {
   return (
-    <TouchableOpacity
-      style={[
-        styles.card,
-        {
-          backgroundColor: item.isPacked
-            ? colors.muted + "60"
-            : colors.card,
-          borderColor: colors.border,
-        },
-      ]}
-      activeOpacity={0.8}
-      onPress={() => onToggle(item._id, item.isPacked)}
-    >
-      <View style={styles.leftSection}>
-        {/* Checkbox */}
-        <TouchableOpacity
+    <View style={styles.row}>
+      <Pressable
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: item.isPacked }}
+        onPress={() => onToggle(item._id, item.isPacked)}
+        style={({ pressed }) => [
+          styles.checkArea,
+          pressed && styles.pressed,
+        ]}
+      >
+        <View
           style={[
             styles.checkbox,
-            {
-              backgroundColor: item.isPacked
-                ? colors.primary
-                : colors.background,
-              borderColor: item.isPacked ? colors.primary : colors.border,
-            },
+            item.isPacked ? styles.checkboxDone : styles.checkboxEmpty,
           ]}
-          onPress={() => onToggle(item._id, item.isPacked)}
         >
-          {item.isPacked && (
-            <Ionicons
-              name="checkmark-sharp"
-              size={18}
-              color={colors.primaryForeground}
-            />
-          )}
-        </TouchableOpacity>
-
-        {/* Info */}
-        <View style={styles.info}>
-          <View style={styles.nameRow}>
-            {renderItemIconHelper(
-              item.emoji,
-              item.isPacked ? colors.mutedForeground : colors.primary,
-              18
-            )}
-            <Text
-              style={[
-                styles.itemName,
-                {
-                  color: item.isPacked
-                    ? colors.mutedForeground
-                    : colors.foreground,
-                  textDecorationLine: item.isPacked ? "line-through" : "none",
-                },
-              ]}
-              numberOfLines={1}
-            >
-              {item.name}
-            </Text>
-            {item.quantity != null && item.quantity > 1 && (
-              <View
-                style={[
-                  styles.quantityBadge,
-                  {
-                    backgroundColor: colors.surfaceInset,
-                    borderColor: colors.borderSubtle,
-                  },
-                ]}
-              >
-                <Text style={[styles.quantityText, { color: colors.foreground }]}>
-                  {item.quantity}x
-                </Text>
-              </View>
-            )}
-          </View>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-            <View
-              style={[
-                styles.badge,
-                {
-                  backgroundColor: item.isPacked
-                    ? colors.primary
-                    : colors.muted,
-                },
-              ]}
-            >
-              <Text
-                style={[
-                  styles.badgeText,
-                  {
-                    color: item.isPacked
-                      ? colors.primaryForeground
-                      : colors.mutedForeground,
-                  },
-                ]}
-              >
-                {item.isPacked ? "Packed" : "Missing"}
-              </Text>
-            </View>
-            {item.locationNote ? (
-              <Text
-                style={[styles.locationNote, { color: colors.mutedForeground }]}
-                numberOfLines={1}
-              >
-                {item.locationNote}
-              </Text>
-            ) : null}
-          </View>
+          {item.isPacked ? (
+            <Feather name="check" size={12} color={palette.pigmentFg} />
+          ) : null}
         </View>
-      </View>
+        <Text
+          style={[
+            typography.body,
+            styles.itemText,
+            item.isPacked && styles.itemTextDone,
+          ]}
+        >
+          {item.name}
+        </Text>
+      </Pressable>
 
-      {/* Control Gear Button */}
-      <TouchableOpacity
-        style={styles.settingsBtn}
-        onPress={() => onOpenSettings(item)}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Remove ${item.name}`}
+        onPress={() => onRemove(item._id)}
+        style={({ pressed }) => [
+          styles.removeBtn,
+          pressed && styles.removeBtnPressed,
+        ]}
       >
-        <Ionicons
-          name="settings-outline"
-          size={18}
-          color={colors.mutedForeground}
-        />
-      </TouchableOpacity>
-    </TouchableOpacity>
+        <Feather name="x" size={14} color={palette.fgSubtle} />
+      </Pressable>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
+  row: {
+    minHeight: 52,
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    borderRadius: 16,
-    borderWidth: 1,
-    marginVertical: 4,
+    borderBottomWidth: 1,
+    borderBottomColor: palette.borderSubtle,
   },
-  leftSection: {
+  checkArea: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: 52,
     flexDirection: "row",
     alignItems: "center",
-    flex: 1,
-    gap: 12,
+    gap: 14,
+    paddingVertical: spacing.sm,
   },
   checkbox: {
-    width: 28,
-    height: 28,
-    borderRadius: 10,
-    borderWidth: 1.5,
+    width: 18,
+    height: 18,
+    borderRadius: radii.check,
+    borderCurve: "continuous",
     alignItems: "center",
     justifyContent: "center",
+    flexShrink: 0,
   },
-  info: {
-    flex: 1,
-    gap: 2,
-  },
-  nameRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-  },
-  itemName: {
-    fontSize: 16,
-    fontWeight: "800",
-    flex: 1,
-  },
-  badge: {
-    alignSelf: "flex-start",
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 6,
-    marginTop: 2,
-  },
-  badgeText: {
-    fontSize: 10,
-    fontWeight: "900",
-  },
-  settingsBtn: {
-    padding: 6,
-  },
-  quantityBadge: {
+  checkboxEmpty: {
+    backgroundColor: "transparent",
     borderWidth: 1,
-    borderRadius: 4,
-    paddingHorizontal: 6,
-    paddingVertical: 1,
+    borderColor: palette.checkboxStroke,
   },
-  quantityText: {
-    fontSize: 11,
-    fontWeight: "700",
-    fontFamily: "monospace",
+  checkboxDone: {
+    backgroundColor: palette.pigment,
+    borderWidth: 0,
   },
-  locationNote: {
-    fontSize: 11,
-    fontStyle: "italic",
-    fontWeight: "500",
+  itemText: {
+    flex: 1,
+    minWidth: 0,
+  },
+  itemTextDone: {
+    color: palette.fgSubtle,
+    textDecorationLine: "line-through",
+    textDecorationColor: palette.strike,
+  },
+  removeBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: radii.control,
+    borderCurve: "continuous",
+    alignItems: "center",
+    justifyContent: "center",
+    opacity: 0.45,
+    marginRight: -spacing.smd,
+    flexShrink: 0,
+  },
+  removeBtnPressed: {
+    opacity: 1,
+    transform: [{ scale: 0.98 }],
+  },
+  pressed: {
+    opacity: 0.78,
   },
 });

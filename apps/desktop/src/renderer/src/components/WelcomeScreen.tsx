@@ -1,14 +1,18 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useSignIn, useClerk } from "@clerk/clerk-react";
-import { Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { isOnlineBackendConfigured } from "@/components/ConvexClientProvider";
+import { CheckIcon } from "@/components/ZenIcons";
 
-export function WelcomeScreen() {
+interface WelcomeScreenProps {
+  onOpenLocal?: () => void;
+}
+
+function ClerkWelcomeScreen() {
   const { signIn, isLoaded } = useSignIn();
   const { client, setActive, handleRedirectCallback } = useClerk();
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
-  const pollIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const pollIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const completeAuth = useCallback(
     async (fullUrl?: string) => {
@@ -19,8 +23,8 @@ export function WelcomeScreen() {
             await handleRedirectCallback({
               redirectUrl: fullUrl,
             });
-          } catch (err) {
-            console.debug("handleRedirectCallback caught", err);
+          } catch {
+            // Ignore duplicate redirect handling errors
           }
         }
 
@@ -32,8 +36,8 @@ export function WelcomeScreen() {
               setLoading(false);
               return true;
             }
-          } catch (e) {
-            console.debug("signIn.reload caught", e);
+          } catch {
+            // Session may still be settling in browser callback
           }
         }
 
@@ -53,7 +57,6 @@ export function WelcomeScreen() {
     [isLoaded, signIn, client, setActive, handleRedirectCallback]
   );
 
-  // Listen to IPC redirect broadcast from local loopback server or minicheck:// deep link
   useEffect(() => {
     if (!window.electronAPI?.onAuthCallback) return;
 
@@ -67,7 +70,6 @@ export function WelcomeScreen() {
     };
   }, [completeAuth]);
 
-  // Window focus listener to immediately check authentication
   useEffect(() => {
     const onFocus = () => {
       if (loading || !signIn) {
@@ -78,20 +80,18 @@ export function WelcomeScreen() {
     return () => window.removeEventListener("focus", onFocus);
   }, [loading, signIn, completeAuth]);
 
-  // Rapid polling loop while waiting for browser auth
   useEffect(() => {
     if (loading) {
       pollIntervalRef.current = setInterval(async () => {
         const success = await completeAuth();
-        if (success) {
-          if (pollIntervalRef.current) clearInterval(pollIntervalRef.current);
+        if (success && pollIntervalRef.current) {
+          clearInterval(pollIntervalRef.current);
+          pollIntervalRef.current = null;
         }
       }, 500);
-    } else {
-      if (pollIntervalRef.current) {
-        clearInterval(pollIntervalRef.current);
-        pollIntervalRef.current = null;
-      }
+    } else if (pollIntervalRef.current) {
+      clearInterval(pollIntervalRef.current);
+      pollIntervalRef.current = null;
     }
 
     return () => {
@@ -116,77 +116,60 @@ export function WelcomeScreen() {
         redirectUrl,
       });
 
-      const externalUrl = res.firstFactorVerification?.externalVerificationRedirectURL;
+      const externalUrl =
+        res.firstFactorVerification?.externalVerificationRedirectURL;
       if (externalUrl) {
         await window.electronAPI?.openExternal?.(externalUrl.toString());
       } else {
         throw new Error("Unable to generate Google sign-in URL.");
       }
     } catch (err: unknown) {
-      console.error("Google Auth failed", err);
-      const msg = err instanceof Error ? err.message : "Authentication error occurred.";
+      const msg =
+        err instanceof Error ? err.message : "Authentication error occurred.";
       setErrorMsg(msg);
       setLoading(false);
     }
   };
 
   return (
-    <div className="flex min-h-[calc(100vh-2.25rem)] w-full flex-col items-center justify-center bg-black text-white px-6 selection:bg-zinc-800">
-      <div className="flex w-full max-w-sm flex-col items-center text-center space-y-8">
-        {/* Rounded Container with Official App Icon */}
-        <div className="flex h-28 w-28 items-center justify-center rounded-2xl overflow-hidden shadow-2xl border border-zinc-800 bg-zinc-900">
-          <img
-            src="/icon.png"
-            alt="MiniCheck"
-            className="h-full w-full object-contain"
-          />
-        </div>
+    <main className="auth-center">
+      <span className="brand-dot lg">
+        <CheckIcon />
+      </span>
+      <h1 className="auth-name">MiniCheck</h1>
+      <p className="auth-line">Check what matters before you leave.</p>
+      {errorMsg && (
+        <p className="auth-error" role="alert">
+          {errorMsg}
+        </p>
+      )}
+      <button
+        type="button"
+        className="btn-primary"
+        disabled={loading || !isLoaded}
+        onClick={() => void handleGoogleAuth()}
+      >
+        {loading ? "Waiting for browser..." : "Continue with Google"}
+      </button>
+    </main>
+  );
+}
 
-        {/* Title & Subtitle Matching Image */}
-        <div className="space-y-3">
-          <h1 className="text-2xl sm:text-3xl font-black tracking-wider uppercase">
-            <span className="text-white">MINI</span>
-            <span className="text-zinc-500">CHECK</span>
-          </h1>
-          <div className="text-xs sm:text-sm font-semibold text-zinc-400 leading-relaxed max-w-xs mx-auto">
-            <p>Double-check your pockets before you step out!</p>
-            <p>Never forget your keys, wallet, or phone again.</p>
-          </div>
-        </div>
+export function WelcomeScreen({ onOpenLocal }: WelcomeScreenProps) {
+  if (isOnlineBackendConfigured) {
+    return <ClerkWelcomeScreen />;
+  }
 
-        {/* Auth Button */}
-        <div className="w-full space-y-3 pt-2">
-          {errorMsg && (
-            <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-center text-xs font-bold text-destructive">
-              {errorMsg}
-            </div>
-          )}
-
-          <Button
-            type="button"
-            disabled={loading || !isLoaded}
-            onClick={handleGoogleAuth}
-            className="flex h-14 w-full items-center justify-center rounded-lg bg-white px-6 font-black text-xs sm:text-sm tracking-wider text-black uppercase transition-all hover:bg-zinc-200 active:scale-[0.98] disabled:opacity-50 cursor-pointer shadow-lg"
-          >
-            {loading ? (
-              <div className="flex items-center gap-2">
-                <Loader2 className="h-5 w-5 animate-spin text-black" />
-                <span>Authenticating in browser...</span>
-              </div>
-            ) : (
-              <div className="flex items-center justify-center gap-3">
-                <svg className="h-5 w-5 fill-current text-black shrink-0" viewBox="0 0 24 24">
-                  <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
-                  <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-                  <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
-                  <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
-                </svg>
-                <span>CONTINUE WITH GOOGLE</span>
-              </div>
-            )}
-          </Button>
-        </div>
-      </div>
-    </div>
+  return (
+    <main className="auth-center">
+      <span className="brand-dot lg">
+        <CheckIcon />
+      </span>
+      <h1 className="auth-name">MiniCheck</h1>
+      <p className="auth-line">Check what matters before you leave.</p>
+      <button type="button" className="btn-primary" onClick={onOpenLocal}>
+        Open local workspace
+      </button>
+    </main>
   );
 }

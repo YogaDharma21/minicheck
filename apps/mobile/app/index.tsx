@@ -1,32 +1,30 @@
 import React from "react";
 import { useAuth } from "@clerk/clerk-expo";
-import { Redirect, useLocalSearchParams } from "expo-router";
+import { Redirect } from "expo-router";
 import { AuthLoadingView } from "../components/auth-loading-view";
+import { convex, isOnlineBackendConfigured } from "../lib/convex";
+import { useLocalMode } from "../lib/local-mode";
 import { useClerkRetry } from "./_layout";
 
-export default function Index() {
+function OnlineIndex() {
   const { isLoaded, isSignedIn } = useAuth();
   const retryClerk = useClerkRetry();
-  const params = useLocalSearchParams<{ import?: string; data?: string }>();
 
   if (!isLoaded) {
     return <AuthLoadingView onRetry={retryClerk} />;
   }
 
-  if (isSignedIn) {
-    const importParam = params.import || params.data;
-    if (importParam) {
-      return (
-        <Redirect
-          href={{
-            pathname: "/(main)",
-            params: { import: importParam },
-          }}
-        />
-      );
-    }
-    return <Redirect href="/(main)" />;
-  }
+  return <Redirect href={isSignedIn ? "/(main)" : "/(auth)/sign-in"} />;
+}
 
-  return <Redirect href="/(auth)/sign-in" />;
+function LocalIndex() {
+  const { isSignedIn } = useLocalMode();
+  return <Redirect href={isSignedIn ? "/(main)" : "/(auth)/sign-in"} />;
+}
+
+export default function Index() {
+  if (isOnlineBackendConfigured && convex) {
+    return <OnlineIndex />;
+  }
+  return <LocalIndex />;
 }
