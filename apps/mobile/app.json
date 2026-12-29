@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "minicheck",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": true,
       "associatedDomains": ["applinks:pocketchecker.my.id"]
@@ -14,7 +14,7 @@
     "android": {
       "package": "com.pocketcheck.mobile",
       "adaptiveIcon": {
-        "backgroundColor": "#08090b",
+        "backgroundColor": "#14141b",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -47,10 +47,10 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 140,
           "resizeMode": "contain",
-          "backgroundColor": "#f2f1ed",
+          "backgroundColor": "#14141b",
           "dark": {
             "image": "./assets/images/splash-icon-dark.png",
-            "backgroundColor": "#08090b"
+            "backgroundColor": "#14141b"
           }
         }
       ],

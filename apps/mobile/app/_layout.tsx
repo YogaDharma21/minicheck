@@ -1,30 +1,31 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { StyleSheet, View, useColorScheme } from "react-native";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
+import { StyleSheet, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ClerkProvider, useAuth, useClerk } from "@clerk/clerk-expo";
 import { resourceCache } from "@clerk/clerk-expo/resource-cache";
 import { ConvexProviderWithClerk } from "convex/react-clerk";
-import {
-  Stack,
-  useRouter,
-  useSegments,
-} from "expo-router";
-import {
-  DarkTheme,
-  DefaultTheme,
-  ThemeProvider,
-} from "@react-navigation/native";
+import { Stack, useRouter, useSegments } from "expo-router";
+import { DarkTheme, ThemeProvider } from "@react-navigation/native";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import * as SystemUI from "expo-system-ui";
 import { tokenCache } from "../lib/clerk-token-cache";
-import { convex } from "../lib/convex";
-import { Colors } from "../constants/theme";
+import {
+  clerkPublishableKey,
+  convex,
+  isOnlineBackendConfigured,
+} from "../lib/convex";
+import { LocalModeProvider, useLocalMode } from "../lib/local-mode";
+import { palette } from "../constants/theme";
 import { AuthLoadingView } from "../components/auth-loading-view";
 
 void SplashScreen.preventAutoHideAsync();
-
-const publishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY!;
 
 const ClerkRetryContext = createContext<() => void>(() => {});
 
@@ -56,7 +57,7 @@ function ClerkErrorOverlay({ onRetry }: { onRetry: () => void }) {
   if (!failed) return null;
 
   return (
-    <View style={[StyleSheet.absoluteFill, { zIndex: 99 }]}>
+    <View style={[StyleSheet.absoluteFill, styles.errorOverlay]}>
       <AuthLoadingView failed onRetry={onRetry} />
     </View>
   );
@@ -66,38 +67,22 @@ const NavDarkTheme = {
   ...DarkTheme,
   colors: {
     ...DarkTheme.colors,
-    background: Colors.dark.background,
-    card: Colors.dark.card,
-    text: Colors.dark.foreground,
-    border: Colors.dark.border,
-    primary: Colors.dark.primary,
+    background: palette.canvas,
+    card: palette.card,
+    text: palette.fg,
+    border: palette.border,
+    primary: palette.signal,
   },
 };
 
-const NavLightTheme = {
-  ...DefaultTheme,
-  colors: {
-    ...DefaultTheme.colors,
-    background: Colors.light.background,
-    card: Colors.light.card,
-    text: Colors.light.foreground,
-    border: Colors.light.border,
-    primary: Colors.light.primary,
-  },
-};
-
-function InitialLayout({ onRetry }: { onRetry: () => void }) {
+function InitialOnlineLayout({ onRetry }: { onRetry: () => void }) {
   const { isLoaded, isSignedIn } = useAuth();
   const segments = useSegments();
   const router = useRouter();
-  const colorScheme = useColorScheme() ?? "dark";
-  const colors = Colors[colorScheme];
 
   useEffect(() => {
     if (!isLoaded) return;
-
     const inAuthGroup = segments[0] === "(auth)";
-
     if (isSignedIn && inAuthGroup) {
       router.replace("/(main)");
     } else if (!isSignedIn && !inAuthGroup) {
@@ -113,7 +98,32 @@ function InitialLayout({ onRetry }: { onRetry: () => void }) {
     <Stack
       screenOptions={{
         headerShown: false,
-        contentStyle: { backgroundColor: colors.background },
+        contentStyle: { backgroundColor: palette.canvas },
+        animation: "fade",
+      }}
+    />
+  );
+}
+
+function InitialLocalLayout() {
+  const { isSignedIn } = useLocalMode();
+  const segments = useSegments();
+  const router = useRouter();
+
+  useEffect(() => {
+    const inAuthGroup = segments[0] === "(auth)";
+    if (isSignedIn && inAuthGroup) {
+      router.replace("/(main)");
+    } else if (!isSignedIn && !inAuthGroup) {
+      router.replace("/(auth)/sign-in");
+    }
+  }, [isSignedIn, segments, router]);
+
+  return (
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: palette.canvas },
         animation: "fade",
       }}
     />
@@ -121,8 +131,6 @@ function InitialLayout({ onRetry }: { onRetry: () => void }) {
 }
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme() ?? "dark";
-  const colors = Colors[colorScheme];
   const [retryKey, setRetryKey] = useState(0);
 
   const handleRetry = useCallback(() => {
@@ -130,30 +138,43 @@ export default function RootLayout() {
   }, []);
 
   useEffect(() => {
-    void SystemUI.setBackgroundColorAsync(colors.background);
+    void SystemUI.setBackgroundColorAsync(palette.canvas);
     void SplashScreen.hideAsync();
-  }, [colors.background]);
+  }, []);
 
   return (
-    <SafeAreaProvider style={{ backgroundColor: colors.background }}>
-      <ThemeProvider value={colorScheme === "dark" ? NavDarkTheme : NavLightTheme}>
-        <ClerkRetryContext.Provider value={handleRetry}>
-          <ClerkProvider
-            key={retryKey}
-            publishableKey={publishableKey}
-            tokenCache={tokenCache}
-            __experimental_resourceCache={resourceCache}
-          >
-            <ClerkErrorOverlay onRetry={handleRetry} />
-            <ConvexProviderWithClerk client={convex} useAuth={useAuth}>
-              <StatusBar
-                style={colorScheme === "dark" ? "light" : "dark"}
-              />
-              <InitialLayout onRetry={handleRetry} />
-            </ConvexProviderWithClerk>
-          </ClerkProvider>
-        </ClerkRetryContext.Provider>
+    <SafeAreaProvider style={styles.root}>
+      <ThemeProvider value={NavDarkTheme}>
+        <StatusBar style="light" />
+        {isOnlineBackendConfigured && convex ? (
+          <ClerkRetryContext.Provider value={handleRetry}>
+            <ClerkProvider
+              key={retryKey}
+              publishableKey={clerkPublishableKey}
+              tokenCache={tokenCache}
+              __experimental_resourceCache={resourceCache}
+            >
+              <ClerkErrorOverlay onRetry={handleRetry} />
+              <ConvexProviderWithClerk client={convex} useAuth={useAuth}>
+                <InitialOnlineLayout onRetry={handleRetry} />
+              </ConvexProviderWithClerk>
+            </ClerkProvider>
+          </ClerkRetryContext.Provider>
+        ) : (
+          <LocalModeProvider>
+            <InitialLocalLayout />
+          </LocalModeProvider>
+        )}
       </ThemeProvider>
     </SafeAreaProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  root: {
+    backgroundColor: palette.canvas,
+  },
+  errorOverlay: {
+    zIndex: 99,
+  },
+});

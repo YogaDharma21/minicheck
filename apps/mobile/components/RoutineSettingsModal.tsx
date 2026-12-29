@@ -1,389 +1,232 @@
 import React, { useState } from "react";
 import {
+  KeyboardAvoidingView,
   Modal,
-  View,
+  Platform,
+  Pressable,
+  StyleSheet,
   Text,
   TextInput,
-  TouchableOpacity,
-  TouchableWithoutFeedback,
-  StyleSheet,
+  View,
 } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import { Colors } from "../constants/theme";
-import { RoutineItem } from "./RoutineSwitcher";
-import { ConfirmModal } from "./ConfirmModal";
+import { Feather } from "@expo/vector-icons";
+import {
+  palette,
+  radii,
+  shadows,
+  spacing,
+  typography,
+} from "../constants/theme";
+import type { RoutineItem } from "./RoutineSwitcher";
 
-interface RoutineSettingsModalProps {
+interface RoutineSettingsModalProps<TId extends string = string> {
   visible: boolean;
   onClose: () => void;
-  routine: RoutineItem | null;
-  onSave: (id: RoutineItem["_id"], newName: string) => void;
-  onDelete: (id: RoutineItem["_id"]) => void;
-  onMove: (id: RoutineItem["_id"], direction: -1 | 1) => void;
-  onOpenSchedule?: (routine: RoutineItem) => void;
-  isFirst: boolean;
-  isLast: boolean;
-  theme: "light" | "dark";
+  routine: RoutineItem<TId> | null;
+  canDelete: boolean;
+  onSave: (id: TId, newName: string) => void;
+  onDelete: (id: TId) => void;
 }
 
-export function RoutineSettingsModal({
+export function RoutineSettingsModal<TId extends string = string>({
   visible,
   onClose,
   routine,
+  canDelete,
   onSave,
   onDelete,
-  onMove,
-  onOpenSchedule,
-  isFirst,
-  isLast,
-  theme,
-}: RoutineSettingsModalProps) {
-  const colors = Colors[theme];
+}: RoutineSettingsModalProps<TId>) {
   const [name, setName] = useState(routine?.name ?? "");
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   if (!routine) return null;
 
+  const clean = name.trim();
+  const canSave = clean.length > 0;
+
   const handleSave = () => {
-    if (!name.trim()) return;
-    onSave(routine._id, name.trim());
+    if (!canSave) return;
+    onSave(routine._id, clean);
     onClose();
   };
 
   return (
-    <>
-      <Modal
-        visible={visible && !showDeleteConfirm}
-        animationType="fade"
-        transparent
-        onRequestClose={onClose}
+    <Modal
+      visible={visible}
+      transparent
+      animationType="fade"
+      onRequestClose={onClose}
+    >
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
-        <TouchableWithoutFeedback onPress={onClose}>
-          <View style={styles.overlay}>
-            <TouchableWithoutFeedback>
-              <View
-                style={[
-                  styles.card,
-                  { backgroundColor: colors.card, borderColor: colors.border },
+        <Pressable style={styles.backdrop} onPress={onClose}>
+          <Pressable style={styles.dialog} onPress={() => {}}>
+            <View style={styles.head}>
+              <Text style={typography.dialogTitle}>List options</Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Close"
+                onPress={onClose}
+                style={({ pressed }) => [
+                  styles.closeBtn,
+                  pressed && styles.closeBtnPressed,
                 ]}
               >
-                <View style={styles.header}>
-                  <Text style={[styles.title, { color: colors.foreground }]}>
-                    Destination Settings
-                  </Text>
-                  <TouchableOpacity onPress={onClose}>
-                    <Ionicons
-                      name="close"
-                      size={20}
-                      color={colors.mutedForeground}
-                    />
-                  </TouchableOpacity>
-                </View>
+                <Feather name="x" size={16} color={palette.fgSubtle} />
+              </Pressable>
+            </View>
 
-                {/* Name Input */}
-                <View style={styles.inputGroup}>
-                  <Text
-                    style={[styles.label, { color: colors.mutedForeground }]}
-                  >
-                    DESTINATION NAME
-                  </Text>
-                  <TextInput
-                    style={[
-                      styles.input,
-                      {
-                        backgroundColor: colors.background,
-                        borderColor: colors.border,
-                        color: colors.foreground,
-                      },
-                    ]}
-                    value={name}
-                    onChangeText={setName}
-                    placeholder="e.g. Work, Gym, Travel"
-                    placeholderTextColor={colors.mutedForeground}
-                  />
-                </View>
+            <View style={styles.body}>
+              <TextInput
+                style={styles.input}
+                value={name}
+                onChangeText={setName}
+                placeholder="List name"
+                placeholderTextColor={palette.fgSubtle}
+                autoFocus
+                returnKeyType="done"
+                onSubmitEditing={handleSave}
+                selectionColor={palette.signal}
+                accessibilityLabel="List name"
+              />
+            </View>
 
-                {/* Move Order */}
-                <View style={styles.inputGroup}>
-                  <Text
-                    style={[styles.label, { color: colors.mutedForeground }]}
-                  >
-                    REORDER TAB
-                  </Text>
-                  <View style={styles.moveRow}>
-                    <TouchableOpacity
-                      style={[
-                        styles.moveBtn,
-                        {
-                          backgroundColor: colors.background,
-                          borderColor: colors.border,
-                          opacity: isFirst ? 0.3 : 1,
-                        },
-                      ]}
-                      onPress={() => onMove(routine._id, -1)}
-                      disabled={isFirst}
-                    >
-                      <Ionicons
-                        name="arrow-back"
-                        size={16}
-                        color={colors.foreground}
-                      />
-                      <Text
-                        style={[
-                          styles.moveBtnText,
-                          { color: colors.foreground },
-                        ]}
-                      >
-                        Move Left
-                      </Text>
-                    </TouchableOpacity>
+            <View style={styles.foot}>
+              <Pressable
+                accessibilityRole="button"
+                disabled={!canDelete}
+                onPress={() => {
+                  onClose();
+                  onDelete(routine._id);
+                }}
+                style={({ pressed }) => [
+                  styles.deleteBtn,
+                  !canDelete && styles.disabled,
+                  pressed && canDelete && styles.pressed,
+                ]}
+              >
+                <Text style={styles.deleteText}>Delete list</Text>
+              </Pressable>
 
-                    <TouchableOpacity
-                      style={[
-                        styles.moveBtn,
-                        {
-                          backgroundColor: colors.background,
-                          borderColor: colors.border,
-                          opacity: isLast ? 0.3 : 1,
-                        },
-                      ]}
-                      onPress={() => onMove(routine._id, 1)}
-                      disabled={isLast}
-                    >
-                      <Text
-                        style={[
-                          styles.moveBtnText,
-                          { color: colors.foreground },
-                        ]}
-                      >
-                        Move Right
-                      </Text>
-                      <Ionicons
-                        name="arrow-forward"
-                        size={16}
-                        color={colors.foreground}
-                      />
-                    </TouchableOpacity>
-                  </View>
-                </View>
-
-                {/* Auto-Reset Schedule */}
-                {onOpenSchedule && (
-                  <View style={styles.inputGroup}>
-                    <Text
-                      style={[styles.label, { color: colors.mutedForeground }]}
-                    >
-                      AUTOMATION
-                    </Text>
-                    <TouchableOpacity
-                      style={[
-                        styles.scheduleBtn,
-                        {
-                          backgroundColor: colors.background,
-                          borderColor: colors.border,
-                        },
-                      ]}
-                      onPress={() => {
-                        onClose();
-                        onOpenSchedule(routine);
-                      }}
-                      activeOpacity={0.7}
-                    >
-                      <Ionicons
-                        name="alarm-outline"
-                        size={18}
-                        color={colors.primary}
-                      />
-                      <View style={{ flex: 1, gap: 2 }}>
-                        <Text
-                          style={[
-                            styles.scheduleBtnTitle,
-                            { color: colors.foreground },
-                          ]}
-                        >
-                          Auto-Reset Schedule
-                        </Text>
-                        <Text
-                          style={[
-                            styles.scheduleBtnSubtitle,
-                            { color: colors.mutedForeground },
-                          ]}
-                        >
-                          {routine.autoResetTime
-                            ? `Resets at ${routine.autoResetTime} on active days`
-                            : "Configure daily reset time & days"}
-                        </Text>
-                      </View>
-                      <Ionicons
-                        name="chevron-forward"
-                        size={16}
-                        color={colors.mutedForeground}
-                      />
-                    </TouchableOpacity>
-                  </View>
-                )}
-
-                {/* Save Button */}
-                <TouchableOpacity
-                  style={[
-                    styles.saveBtn,
-                    { backgroundColor: colors.primary },
-                  ]}
-                  onPress={handleSave}
-                >
-                  <Text
-                    style={[
-                      styles.saveBtnText,
-                      { color: colors.primaryForeground },
-                    ]}
-                  >
-                    Save Changes
-                  </Text>
-                </TouchableOpacity>
-
-                {/* Delete Button */}
-                <TouchableOpacity
-                  style={[
-                    styles.deleteBtn,
-                    { backgroundColor: colors.destructive },
-                  ]}
-                  onPress={() => setShowDeleteConfirm(true)}
-                >
-                  <Ionicons
-                    name="trash-outline"
-                    size={16}
-                    color={colors.destructiveForeground}
-                  />
-                  <Text
-                    style={[
-                      styles.deleteBtnText,
-                      { color: colors.destructiveForeground },
-                    ]}
-                  >
-                    Delete Destination
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            </TouchableWithoutFeedback>
-          </View>
-        </TouchableWithoutFeedback>
-      </Modal>
-
-      {/* Custom Confirmation Modal */}
-      <ConfirmModal
-        visible={showDeleteConfirm}
-        onClose={() => setShowDeleteConfirm(false)}
-        onConfirm={() => {
-          setShowDeleteConfirm(false);
-          onDelete(routine._id);
-          onClose();
-        }}
-        title="Delete Destination"
-        message={`Are you sure you want to delete "${routine.name}" and all of its checklist items? This action cannot be undone.`}
-        confirmText="Delete Destination"
-        cancelText="Keep Destination"
-        variant="destructive"
-        theme={theme}
-      />
-    </>
+              <Pressable
+                accessibilityRole="button"
+                disabled={!canSave}
+                onPress={handleSave}
+                style={({ pressed }) => [
+                  styles.saveBtn,
+                  !canSave && styles.disabled,
+                  pressed && canSave && styles.saveBtnPressed,
+                ]}
+              >
+                <Text style={styles.saveText}>Save</Text>
+              </Pressable>
+            </View>
+          </Pressable>
+        </Pressable>
+      </KeyboardAvoidingView>
+    </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  overlay: {
+  flex: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.6)",
+  },
+  backdrop: {
+    flex: 1,
+    backgroundColor: palette.backdrop,
     justifyContent: "center",
-    padding: 20,
-  },
-  card: {
-    borderRadius: 24,
-    borderWidth: 1,
-    padding: 20,
-    gap: 16,
-  },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
+    padding: spacing.md,
   },
-  title: {
-    fontSize: 18,
-    fontWeight: "900",
+  dialog: {
+    width: "100%",
+    maxWidth: 420,
+    backgroundColor: palette.card,
+    borderWidth: 1,
+    borderColor: palette.border,
+    borderRadius: radii.overlay,
+    borderCurve: "continuous",
+    boxShadow: shadows.overlay,
+    overflow: "hidden",
   },
-  inputGroup: {
-    gap: 6,
+  head: {
+    paddingTop: spacing.md,
+    paddingBottom: spacing.sm,
+    paddingLeft: spacing.mdl,
+    paddingRight: spacing.sm,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
   },
-  label: {
-    fontSize: 10,
-    fontWeight: "900",
-    letterSpacing: 1,
+  closeBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: radii.control,
+    borderCurve: "continuous",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  closeBtnPressed: {
+    backgroundColor: palette.surface,
+    transform: [{ scale: 0.98 }],
+  },
+  body: {
+    paddingHorizontal: spacing.mdl,
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.md,
   },
   input: {
     height: 44,
-    borderRadius: 12,
-    borderWidth: 1,
-    paddingHorizontal: 12,
+    paddingHorizontal: spacing.smd,
+    borderRadius: radii.control,
+    borderCurve: "continuous",
+    backgroundColor: palette.well,
+    color: palette.fg,
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: "400",
   },
-  moveRow: {
-    flexDirection: "row",
-    gap: 10,
-  },
-  moveBtn: {
-    flex: 1,
-    height: 40,
-    borderRadius: 10,
-    borderWidth: 1,
+  foot: {
+    paddingHorizontal: spacing.mdl,
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.md + 2,
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-  },
-  moveBtnText: {
-    fontSize: 12,
-    fontWeight: "800",
-  },
-  scheduleBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    padding: 12,
-    borderRadius: 12,
-    borderWidth: 1,
-    gap: 10,
-  },
-  scheduleBtnTitle: {
-    fontSize: 13,
-    fontWeight: "800",
-  },
-  scheduleBtnSubtitle: {
-    fontSize: 11,
-    fontWeight: "600",
-  },
-  saveBtn: {
-    height: 44,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: 4,
-  },
-  saveBtnText: {
-    fontSize: 13,
-    fontWeight: "900",
-    letterSpacing: 0.5,
+    justifyContent: "space-between",
+    gap: spacing.smd,
   },
   deleteBtn: {
-    height: 44,
-    borderRadius: 12,
-    flexDirection: "row",
+    minHeight: 44,
+    justifyContent: "center",
+    paddingRight: spacing.sm,
+  },
+  deleteText: {
+    ...typography.control,
+    color: palette.err,
+  },
+  saveBtn: {
+    minHeight: 44,
+    paddingHorizontal: spacing.md + 2,
+    borderRadius: radii.control,
+    borderCurve: "continuous",
+    backgroundColor: palette.signal,
     alignItems: "center",
     justifyContent: "center",
-    gap: 8,
   },
-  deleteBtnText: {
-    fontSize: 13,
-    fontWeight: "900",
-    letterSpacing: 0.5,
+  saveBtnPressed: {
+    opacity: 0.88,
+    transform: [{ scale: 0.98 }],
+  },
+  saveText: {
+    ...typography.control,
+    color: palette.signalFg,
+    fontWeight: "600",
+  },
+  pressed: {
+    opacity: 0.72,
+  },
+  disabled: {
+    opacity: 0.35,
   },
 });
