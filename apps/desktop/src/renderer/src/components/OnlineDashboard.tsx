@@ -108,22 +108,38 @@ export function OnlineDashboard({
 
   const handleCreateRoutine = useCallback(
     async (name: string) => {
-      await addRoutine({ name, icon: "tag" });
-      setSelectedRoutine(name);
+      const clean = name.trim();
+      if (!clean) return;
+      const existing = routinesList.find(
+        (r) => r.name.toLowerCase().trim() === clean.toLowerCase()
+      );
+      if (existing) {
+        setSelectedRoutine(existing.name);
+        return;
+      }
+      await addRoutine({ name: clean, icon: "tag" });
+      setSelectedRoutine(clean);
     },
-    [addRoutine]
+    [routinesList, addRoutine]
   );
 
   const handleRenameRoutine = useCallback(
     async (id: string, name: string, icon: string) => {
+      const existing = routinesList.find((r) => r._id === id);
       await updateRoutine({
         id: id as Id<"routines">,
         name,
         icon,
+        ...(existing?.autoResetTime !== undefined
+          ? { autoResetTime: existing.autoResetTime }
+          : {}),
+        ...(existing?.autoResetDays !== undefined
+          ? { autoResetDays: existing.autoResetDays }
+          : {}),
       });
       setSelectedRoutine(name);
     },
-    [updateRoutine]
+    [routinesList, updateRoutine]
   );
 
   const handleDeleteRoutine = useCallback(
@@ -211,14 +227,34 @@ export function OnlineDashboard({
   const handleApplyPresetReplace = useCallback(
     async (preset: PresetRoutine, targetRoutineName: string) => {
       if (targetRoutineName) {
+        const backup = items
+          .filter((item) => item.routine === targetRoutineName)
+          .map((item) => ({
+            routine: item.routine,
+            name: item.name,
+            isPacked: item.isPacked,
+            ...(item.emoji !== undefined ? { emoji: item.emoji } : {}),
+            ...(item.quantity !== undefined ? { quantity: item.quantity } : {}),
+            ...(item.locationNote !== undefined
+              ? { locationNote: item.locationNote }
+              : {}),
+            ...(item.order !== undefined ? { order: item.order } : {}),
+          }));
         await deleteAllItems({ routine: targetRoutineName });
-        const res = await applyPreset({
-          name: preset.name,
-          icon: preset.icon,
-          items: preset.items.map((item) => ({ name: item.name })),
-          targetRoutine: targetRoutineName,
-        });
-        if (res?.routineName) setSelectedRoutine(res.routineName);
+        try {
+          const res = await applyPreset({
+            name: preset.name,
+            icon: preset.icon,
+            items: preset.items.map((item) => ({ name: item.name })),
+            targetRoutine: targetRoutineName,
+          });
+          if (res?.routineName) setSelectedRoutine(res.routineName);
+        } catch (err) {
+          if (backup.length > 0) {
+            await restoreItems({ items: backup }).catch(() => undefined);
+          }
+          throw err;
+        }
         return;
       }
       const res = await applyPreset({
@@ -228,7 +264,7 @@ export function OnlineDashboard({
       });
       if (res?.routineName) setSelectedRoutine(res.routineName);
     },
-    [deleteAllItems, applyPreset]
+    [items, deleteAllItems, applyPreset, restoreItems]
   );
 
   const handleApplyPresetAdd = useCallback(

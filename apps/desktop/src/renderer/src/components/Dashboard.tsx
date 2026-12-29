@@ -15,11 +15,13 @@ import {
 interface DashboardProps {
   profileOpen: boolean;
   onProfileOpenChange: (open: boolean) => void;
+  onSignOut?: () => void;
 }
 
 export function Dashboard({
   profileOpen,
   onProfileOpenChange,
+  onSignOut,
 }: DashboardProps) {
   if (isOnlineBackendConfigured) {
     return (
@@ -33,6 +35,7 @@ export function Dashboard({
     <OfflineDashboard
       profileOpen={profileOpen}
       onProfileOpenChange={onProfileOpenChange}
+      onSignOut={onSignOut}
     />
   );
 }
@@ -40,6 +43,7 @@ export function Dashboard({
 function OfflineDashboard({
   profileOpen,
   onProfileOpenChange,
+  onSignOut,
 }: DashboardProps) {
   const { db, userId, routines, items, activeRoutine, setActiveRoutine } =
     useOfflineData();
@@ -222,6 +226,7 @@ function OfflineDashboard({
       }}
       profileOpen={profileOpen}
       onProfileOpenChange={onProfileOpenChange}
+      onSignOut={onSignOut}
       onSelectRoutine={setActiveRoutine}
       onCreateRoutine={handleCreateRoutine}
       onRenameRoutine={handleRenameRoutine}

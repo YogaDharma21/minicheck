@@ -191,6 +191,17 @@ export class InMemoryConvexDB {
     const routine = this.routines.get(args.id);
     if (!routine || routine.userId !== userId) throw new Error("Not found");
 
+    const normalizedName = args.name.trim().toLowerCase();
+    const duplicate = Array.from(this.routines.values()).find(
+      (r) =>
+        r.userId === userId &&
+        r._id !== args.id &&
+        r.name.trim().toLowerCase() === normalizedName
+    );
+    if (duplicate) {
+      throw new Error(`A list named "${duplicate.name}" already exists`);
+    }
+
     const oldName = routine.name;
     if (oldName !== args.name) {
       // Cascading item routine rename

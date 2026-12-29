@@ -77,6 +77,7 @@ export function useKeyboardNavigation({
         (target.tagName === "INPUT" ||
           target.tagName === "TEXTAREA" ||
           target.tagName === "SELECT" ||
+          target.tagName === "A" ||
           target.isContentEditable);
 
       if (isInput) return;
@@ -100,6 +101,10 @@ export function useKeyboardNavigation({
       ) {
         if (state.totalItems > 0) {
           event.preventDefault();
+          const active = document.activeElement as HTMLElement | null;
+          if (active?.tagName === "BUTTON") {
+            active.blur();
+          }
           state.setFocusedIndex((prev) => (prev + 1) % state.totalItems);
         }
         return;
@@ -113,6 +118,10 @@ export function useKeyboardNavigation({
       ) {
         if (state.totalItems > 0) {
           event.preventDefault();
+          const active = document.activeElement as HTMLElement | null;
+          if (active?.tagName === "BUTTON") {
+            active.blur();
+          }
           state.setFocusedIndex((prev) =>
             prev < 0
               ? state.totalItems - 1

@@ -51,13 +51,14 @@ function AuthenticatedShell({
 
 export default function App() {
   const [profileOpen, setProfileOpen] = useState(false);
+  const [showOfflineWelcome, setShowOfflineWelcome] = useState(false);
 
   const isCallback =
     typeof window !== "undefined" &&
     (window.location.pathname === "/sso-callback" ||
       window.location.pathname.startsWith("/sso-callback"));
 
-  if (isCallback) {
+  if (isCallback && isOnlineBackendConfigured) {
     return (
       <div className="flex h-screen w-screen flex-col overflow-hidden bg-background text-foreground">
         <TitleBar />
@@ -118,6 +119,17 @@ export default function App() {
     );
   }
 
+  if (showOfflineWelcome) {
+    return (
+      <div className="flex h-screen w-screen flex-col overflow-hidden bg-background text-foreground">
+        <TitleBar isLocal />
+        <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden">
+          <WelcomeScreen onOpenLocal={() => setShowOfflineWelcome(false)} />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex h-screen w-screen flex-col overflow-hidden bg-background text-foreground">
       <TitleBar
@@ -130,6 +142,7 @@ export default function App() {
         <Dashboard
           profileOpen={profileOpen}
           onProfileOpenChange={setProfileOpen}
+          onSignOut={() => setShowOfflineWelcome(true)}
         />
       </div>
     </div>

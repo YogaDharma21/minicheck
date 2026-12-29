@@ -208,6 +208,7 @@
 
 .desk-local {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums slashed-zero;
   font-size: 11px;
   color: var(--fg-subtle);
   white-space: nowrap;
@@ -256,6 +257,7 @@
   background: var(--card);
   color: var(--fg-muted);
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums slashed-zero;
   font-size: 11px;
   font-weight: 500;
   display: inline-flex;
@@ -936,6 +938,7 @@
 
 .profile-sub {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums slashed-zero;
   font-size: 12px;
   color: var(--fg-subtle);
   overflow: hidden;

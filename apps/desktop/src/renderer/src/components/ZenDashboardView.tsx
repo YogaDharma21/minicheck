@@ -6,11 +6,7 @@ import {
   useMemo,
   type FormEvent,
 } from "react";
-import {
-  parseMultiItemInput,
-  type ParsedItem,
-  type PresetRoutine,
-} from "@minicheck/presets";
+import { type ParsedItem, type PresetRoutine } from "@minicheck/presets";
 import { SmartPresetsModal } from "@/components/SmartPresetsModal";
 import { CloseIcon, CheckIcon, DotsIcon, PlusIcon } from "@/components/ZenIcons";
 import { useKeyboardNavigation } from "@/hooks/useKeyboardNavigation";
@@ -102,6 +98,13 @@ interface ZenDashboardViewProps {
 
 const SKELETON_WIDTHS = [140, 184, 112, 160, 128];
 
+function parseAddInput(raw: string): string[] {
+  return raw
+    .split(/[,;\n\r]+/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
+
 export function ZenDashboardView({
   routines,
   activeRoutineName,
@@ -162,10 +165,7 @@ export function ZenDashboardView({
     return items;
   }, [items, filter]);
 
-  const parsedDraft = useMemo(
-    () => parseMultiItemInput(addDraft),
-    [addDraft]
-  );
+  const parsedDraft = useMemo(() => parseAddInput(addDraft), [addDraft]);
   const showMultiCount =
     (addDraft.includes(",") || addDraft.includes(";")) &&
     parsedDraft.length > 1;
@@ -289,10 +289,13 @@ export function ZenDashboardView({
   const handleAddSubmit = async (event: FormEvent) => {
     event.preventDefault();
     if (!effectiveRoutineName) return;
-    const parsed = parseMultiItemInput(addDraft);
-    if (parsed.length === 0) return;
+    const names = parseAddInput(addDraft);
+    if (names.length === 0) return;
     setAddDraft("");
-    await onAddItems(effectiveRoutineName, parsed);
+    await onAddItems(
+      effectiveRoutineName,
+      names.map((name) => ({ name }))
+    );
     addInputRef.current?.focus();
   };
 
@@ -388,10 +391,18 @@ export function ZenDashboardView({
       undoTimerRef.current = null;
     }
     setUndoEntry(null);
-    if (entry.kind === "list" && entry.list) {
-      await onRestoreDeletedList(entry.list.name, entry.list.icon, entry.items);
-    } else if (entry.items.length > 0) {
-      await onRestoreItems(entry.items);
+    try {
+      if (entry.kind === "list" && entry.list) {
+        await onRestoreDeletedList(
+          entry.list.name,
+          entry.list.icon,
+          entry.items
+        );
+      } else if (entry.items.length > 0) {
+        await onRestoreItems(entry.items);
+      }
+    } catch {
+      pushUndo(entry);
     }
   };
 
@@ -633,6 +644,7 @@ export function ZenDashboardView({
               type="button"
               className="filter-link"
               role="tab"
+              aria-selected={filter === entry.id}
               aria-current={filter === entry.id ? "true" : undefined}
               onClick={() => {
                 setFilter(entry.id);
